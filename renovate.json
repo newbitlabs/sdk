@@ -1,0 +1,69 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "group:allNonMajor"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 10,
+  "packageRules": [
+    {
+      "description": "Test fixtures reference NewBitLabs.* as {Version:<id>}, filled from packages/ when a test copies the fixture",
+      "matchFileNames": ["test/**/Fixtures/**"],
+      "matchPackageNames": ["NewBitLabs.*"],
+      "enabled": false
+    },
+    {
+      "description": "Verify releases after 2026-09-01 fall under the Open Source Maintenance Fee; stay on the last release before it",
+      "matchPackageNames": ["Verify", "Verify.*"],
+      "enabled": false
+    },
+    {
+      "matchFileNames": ["global.json"],
+      "addLabels": ["dotnet-sdk"]
+    },
+    {
+      "matchPackageNames": ["Microsoft.Extensions.*"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": ["Microsoft.Extensions.*"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Microsoft platform packages"
+    },
+    {
+      "description": "MinVer in Sdk.props and minver-cli in the MinVer alias stay on the same version",
+      "matchPackageNames": ["MinVer", "minver-cli"],
+      "groupName": "MinVer"
+    },
+    {
+      "description": "Cake.Sdk hosts the scripts; Cake.Core and Cake.Common are what the aliases compile against",
+      "matchPackageNames": ["Cake.Sdk", "Cake.Core", "Cake.Common"],
+      "groupName": "Cake"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "minver-cli run by the MinVer alias",
+      "managerFilePatterns": ["/^src/NewBitLabs\\.Cake/MinVerAliases\\.cs$/"],
+      "matchStrings": ["\"(?<depName>minver-cli)@(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "nuget"
+    },
+    {
+      "customType": "regex",
+      "description": "renovate run by the Renovate alias",
+      "managerFilePatterns": ["/^src/NewBitLabs\\.Cake/RenovateAliases\\.cs$/"],
+      "matchStrings": ["\"(?<depName>renovate)@(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "npm"
+    }
+  ]
+}
