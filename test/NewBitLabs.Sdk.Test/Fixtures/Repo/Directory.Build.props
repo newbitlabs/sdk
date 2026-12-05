@@ -1,0 +1,12 @@
+<Project Sdk="NewBitLabs.Sdk">
+  <PropertyGroup>
+    <Authors>New Bit Labs</Authors>
+    <OrganizationUrl>https://github.com/newbitlabs</OrganizationUrl>
+    <RepositoryName>Fixture</RepositoryName>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryLicense>MIT</RepositoryLicense>
+    <RepositoryDescription>Fixture repo</RepositoryDescription>
+    <RepositoryTags>fixture;test</RepositoryTags>
+    <Year>2026</Year>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,73 @@
+<Project>
+  <!--
+    Directory.Build.props: <Project Sdk="NewBitLabs.Sdk">, or <Import Project="Sdk.props" Sdk="NewBitLabs.Sdk" />
+    Defaults only; each applies when the property is empty, so values set before the import win and values set after it override.
+    Values derived from repo values are computed in NewBitLabs.Sdk.targets.
+  -->
+
+  <!-- NewBitLabs.Sdk.targets: imported after Directory.Build.targets, so after the project body -->
+  <PropertyGroup>
+    <CustomAfterDirectoryBuildTargets>$(CustomAfterDirectoryBuildTargets);$(MSBuildThisFileDirectory)NewBitLabs.Sdk.targets</CustomAfterDirectoryBuildTargets>
+  </PropertyGroup>
+
+  <!-- Repository root: the folder of the nearest global.json (needed to pin this SDK under msbuild-sdks) -->
+  <PropertyGroup>
+    <NblRepositoryRoot Condition="'$(NblRepositoryRoot)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildProjectDirectory), global.json))</NblRepositoryRoot>
+    <NblRepositoryRoot Condition="'$(NblRepositoryRoot)' != ''">$([MSBuild]::EnsureTrailingSlash($(NblRepositoryRoot)))</NblRepositoryRoot>
+  </PropertyGroup>
+
+  <!-- Common -->
+  <PropertyGroup>
+    <LangVersion Condition="'$(LangVersion)' == ''">latest</LangVersion>
+    <Nullable Condition="'$(Nullable)' == ''">enable</Nullable>
+    <ImplicitUsings Condition="'$(ImplicitUsings)' == ''">true</ImplicitUsings>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <NoWarn>$(NoWarn);CS8509;IDE0039;IDE0130;IDE0290;IDE0060;RZ10012;IDE0052;BL0007;NU5128</NoWarn>
+    <WarningsAsErrors>$(WarningsAsErrors);RZ2012</WarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Versioning -->
+  <PropertyGroup>
+    <MinVerTagPrefix Condition="'$(MinVerTagPrefix)' == ''">v</MinVerTagPrefix>
+    <MinVerDefaultPreReleaseIdentifiers Condition="'$(MinVerDefaultPreReleaseIdentifiers)' == ''">dev</MinVerDefaultPreReleaseIdentifiers>
+  </PropertyGroup>
+
+  <!-- Artifacts: <root>/artifacts/<project path relative to root> -->
+  <PropertyGroup Condition="'$(NblRepositoryRoot)' != ''">
+    <ArtifactsProjectPath Condition="'$(ArtifactsProjectPath)' == ''">$([MSBuild]::MakeRelative($(NblRepositoryRoot), $([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)'))))</ArtifactsProjectPath>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == ''">$([System.IO.Path]::Combine($(NblRepositoryRoot), "artifacts", $(ArtifactsProjectPath)))</ArtifactsPath>
+    <UseArtifactsOutput Condition="'$(UseArtifactsOutput)' == ''">true</UseArtifactsOutput>
+    <PackageOutputPath Condition="'$(PackageOutputPath)' == ''">$([System.IO.Path]::Combine($(NblRepositoryRoot), "packages"))</PackageOutputPath>
+  </PropertyGroup>
+
+  <!--
+    Repository values come from the consumer's Directory.Build.props, before or after this import:
+    Authors, OrganizationUrl, RepositoryName, RepositoryType, RepositoryLicense, RepositoryDescription, RepositoryTags, Year.
+  -->
+
+  <!-- Package: opt in per project -->
+  <PropertyGroup>
+    <IsPackable Condition="'$(IsPackable)' == ''">false</IsPackable>
+    <ManagePackageVersionsCentrally Condition="'$(ManagePackageVersionsCentrally)' == ''">true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- Debug and symbols -->
+  <PropertyGroup>
+    <DebugType Condition="'$(DebugType)' == ''">portable</DebugType>
+    <IncludeSymbols Condition="'$(IncludeSymbols)' == ''">true</IncludeSymbols>
+    <SymbolPackageFormat Condition="'$(SymbolPackageFormat)' == ''">snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources Condition="'$(EmbedUntrackedSources)' == ''">true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <!-- Reproducible builds (replaces DotNet.ReproducibleBuilds) -->
+  <PropertyGroup>
+    <PublishRepositoryUrl Condition="'$(PublishRepositoryUrl)' == ''">true</PublishRepositoryUrl>
+    <ContinuousIntegrationBuild Condition="'$(ContinuousIntegrationBuild)' == '' and ('$(CI)' == 'true' or '$(GITHUB_ACTIONS)' == 'true' or '$(TF_BUILD)' == 'true')">true</ContinuousIntegrationBuild>
+    <RepositoryBranch Condition="'$(RepositoryBranch)' == '' and '$(GITHUB_REF)' != ''">$(GITHUB_REF)</RepositoryBranch>
+  </PropertyGroup>
+
+  <!-- Global packages; none for Traversal projects (dirs.proj, cake.proj) -->
+  <ItemGroup Condition="'$(UsingMicrosoftTraversalSdk)' != 'true'">
+    <GlobalPackageReference Include="MinVer" Version="8.0.0" />
+  </ItemGroup>
+</Project>

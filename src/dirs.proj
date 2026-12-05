@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.Build.Traversal">
+  <!-- Package=Sdk|Cake: only that package; empty: all -->
+  <ItemGroup>
+    <ProjectReference Include="*/*.csproj" Condition="'$(Package)' == ''" />
+    <ProjectReference Include="NewBitLabs.$(Package)/NewBitLabs.$(Package).csproj" Condition="'$(Package)' != ''" />
+  </ItemGroup>
+</Project>

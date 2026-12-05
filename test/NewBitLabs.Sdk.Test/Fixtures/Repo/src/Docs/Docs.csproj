@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Readme in a subfolder: packed at the same path -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageReadmeFile>docs/intro.md</PackageReadmeFile>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,151 @@
+using System.IO.Compression;
+using System.Text.RegularExpressions;
+
+namespace NewBitLabs.Cake.Test;
+
+public partial class CakeTests
+{
+    /// <summary>Compiled aliases in <c>lib/</c>, task helper sources in <c>build/</c> with the targets that compile them under Cake.Sdk, no Cake dependencies.</summary>
+    [Test]
+    public async Task Package() => await Verify(Fixture.FeedPackage("NewBitLabs.Cake"));
+
+    /// <summary>The <c>MinVer</c> task from the source helpers, on a tagged HEAD and one commit past it, per increment.</summary>
+    [Test]
+    public async Task MinVerTask()
+    {
+        using var repo = Fixture.Create("Repo");
+        repo.Git("tag", "v1.2.3");
+        var onTag = Cake(repo, "--target=minver", "--increment=major");
+
+        repo.Git("commit", "-q", "--allow-empty", "-m", "next");
+        var patch = Cake(repo, "--target=minver");
+        var minor = Cake(repo, "--target=minver", "--increment=minor");
+        var major = Cake(repo, "--target=minver", "--increment=major");
+
+        await Assert.That(onTag).Contains("Version: 1.2.3");
+        await Assert.That(patch).Contains("Version: 1.2.4-dev.1");
+        await Assert.That(minor).Contains("Version: 1.3.0-dev.1");
+        await Assert.That(major).Contains("Version: 2.0.0-dev.1");
+    }
+
+    /// <summary><c>Check-Version</c> with default tag prefix <c>v</c>, on GitHub Actions tag runs and other runs.</summary>
+    [Test]
+    public async Task CheckVersionTask()
+    {
+        using var repo = Fixture.Create("Repo");
+
+        await Assert.That(CheckVersion(repo, "1.2.3", "v1.2.3")).Contains("Versions: Lib 1.2.3");
+        await Assert.That(CheckVersion(repo, "0.0.0-dev.1", "v1.2.3")).Contains("Tag v1.2.3 expects version 1.2.3, packed: Lib 0.0.0-dev.1");
+        await Assert.That(CheckVersion(repo, "1.2.3", "sdk-v1.2.3")).Contains("Tag sdk-v1.2.3 does not start with v");
+        await Assert.That(CheckVersion(repo, "1.2.4-dev.1", null)).Contains("Versions: Lib 1.2.4-dev.1");
+        await Assert.That(CheckVersion(repo, "1.2.3", null)).Contains("Release versions need a vX.Y.Z tag run, packed: Lib 1.2.3");
+    }
+
+    /// <summary>A project without Cake.Sdk (e.g. Cake Frosting) builds with the aliases only: the task helper sources are not compiled.</summary>
+    [Test]
+    public async Task WithoutCakeSdk()
+    {
+        using var repo = Fixture.Create("Plain");
+        var output = repo.Dotnet("run", "--project", "Plain.csproj");
+        await Assert.That(output).Contains("Alias: NewBitLabs.Cake.MinVerAliases");
+    }
+
+    /// <summary>The compiled aliases, called through the proxies Cake.Sdk generates, with their defaults.</summary>
+    [Test]
+    public async Task Alias()
+    {
+        using var repo = Fixture.Create("Repo");
+        repo.Git("tag", "v1.2.3");
+        repo.Git("commit", "-q", "--allow-empty", "-m", "next");
+
+        var output = Cake(repo, "--target=alias");
+
+        await Assert.That(output).Contains("MinVer: 1.2.4-dev.1");
+        await Assert.That(output).Contains("InformationalVersion: 1.0.0+");
+    }
+
+    /// <summary><c>ApplyPackageArgument</c> and the <c>Package</c> property it sets: none, a package with a <c>src/*.&lt;package&gt;</c> folder, an unknown package.</summary>
+    [Test]
+    public async Task ApplyPackageArgument()
+    {
+        using var repo = Fixture.Create("Repo");
+        Directory.CreateDirectory(repo.Resolve("src/Repo.Sdk"));
+        var none = new Dictionary<string, string>();
+
+        var all = Cake(repo, "--target=package");
+        var sdk = Cake(repo, "--target=package", "--package=Sdk");
+
+        await Assert.That(all).Contains("Package: all");
+        await Assert.That(all).Contains("Property: none");
+        await Assert.That(sdk).Contains("Package: Sdk");
+        await Assert.That(sdk).Contains("Property: Sdk");
+        await Assert.That(CakeOrFailure(repo, none, "--target=package", "--package=Cake"))
+            .Contains("Unknown package `Cake`: expected a folder src/*.Cake");
+    }
+
+    /// <summary><c>Nuget-Push</c> skips, failing the run, without source, API key or packages.</summary>
+    [Test]
+    public async Task NugetPushTaskSkips()
+    {
+        using var repo = Fixture.Create("Repo");
+        var none = new Dictionary<string, string>();
+        var source = new Dictionary<string, string> { ["NUGET_SOURCE"] = repo.Resolve("feed") };
+        var sourceAndKey = new Dictionary<string, string>(source) { ["NUGET_API_KEY"] = "key" };
+
+        await Assert.That(CakeOrFailure(repo, none, "--target=nuget-push"))
+            .Contains("skipped due to a criteria: Argument `--nuget-source` or environment variable `NUGET_SOURCE` was not provided");
+        await Assert.That(CakeOrFailure(repo, none, "--target=nuget-push", $"--nuget-source={repo.Resolve("feed")}"))
+            .Contains("skipped due to a criteria: Environment variable `NUGET_API_KEY` was not provided");
+        await Assert.That(CakeOrFailure(repo, source, "--target=nuget-push"))
+            .Contains("skipped due to a criteria: Environment variable `NUGET_API_KEY` was not provided");
+        await Assert.That(CakeOrFailure(repo, sourceAndKey, "--target=nuget-push"))
+            .Contains("skipped due to a criteria: No packages were produced");
+    }
+
+    /// <summary>Runs the fixture's <c>cake.cs</c>; output without ANSI colors.</summary>
+    static string Cake(Fixture repo, params string[] arguments) => Cake(repo, new Dictionary<string, string>(), arguments);
+
+    static string Cake(Fixture repo, IReadOnlyDictionary<string, string> environment, params string[] arguments) =>
+        AnsiRegex().Replace(repo.Dotnet(environment, ["run", "cake.cs", "--", .. arguments]), "");
+
+    /// <summary>Output, or the failure of a non-zero exit code; without ANSI colors and line breaks.</summary>
+    static string CakeOrFailure(Fixture repo, IReadOnlyDictionary<string, string> environment, params string[] arguments)
+    {
+        string output;
+        try
+        {
+            output = Cake(repo, environment, arguments);
+        }
+        catch (InvalidOperationException exception)
+        {
+            output = AnsiRegex().Replace(exception.Message, "");
+        }
+
+        return output.ReplaceLineEndings("");
+    }
+
+    /// <summary>
+    /// Runs <c>Check-Version</c> with only <c>packages/Lib.&lt;version&gt;.nupkg</c>, as a tag run of <paramref name="tag"/> or a run without tag.
+    /// </summary>
+    static string CheckVersion(Fixture repo, string version, string? tag)
+    {
+        var packages = repo.Resolve("packages");
+        if (Directory.Exists(packages))
+        {
+            Directory.Delete(packages, recursive: true);
+        }
+
+        Directory.CreateDirectory(packages);
+        using (var archive = ZipFile.Open(Path.Combine(packages, $"Lib.{version}.nupkg"), ZipArchiveMode.Create))
+        using (var writer = new StreamWriter(archive.CreateEntry("Lib.nuspec").Open()))
+        {
+            writer.Write($"""<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd"><metadata><id>Lib</id><version>{version}</version></metadata></package>""");
+        }
+
+        var environment = tag is null ? new Dictionary<string, string>() : new() { ["GITHUB_REF_TYPE"] = "tag", ["GITHUB_REF_NAME"] = tag };
+        return CakeOrFailure(repo, environment, "--target=check-version");
+    }
+
+    [GeneratedRegex(@"\e\[[0-9;]*m")]
+    private static partial Regex AnsiRegex();
+}

@@ -1,0 +1,35 @@
+﻿{
+  Nupkg: [
+    NewBitLabs.Sdk.nuspec,
+    README.md,
+    Sdk/NewBitLabs.Sdk.targets,
+    Sdk/Sdk.props,
+    Sdk/Sdk.targets,
+    [Content_Types].xml,
+    _rels/.rels,
+    package/services/metadata/core-properties/nuget.psmdcp
+  ],
+  Readme: # NewBitLabs.Sdk,
+  Nuspec: [
+    <?xml version="1.0" encoding="utf-8"?>,
+    <package xmlns="http://schemas.microsoft.com/packaging/2011/10/nuspec.xsd">,
+      <metadata>,
+        <id>NewBitLabs.Sdk</id>,
+        <version>{Version}</version>,
+        <authors>New Bit Labs</authors>,
+        <license type="expression">MIT</license>,
+        <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>,
+        <readme>README.md</readme>,
+        <projectUrl>https://github.com/newbitlabs/sdk</projectUrl>,
+        <description>MSBuild SDK with the build, package and symbol defaults for New Bit Labs .NET repos</description>,
+        <releaseNotes>https://github.com/newbitlabs/sdk/releases</releaseNotes>,
+        <copyright>Copyright (c) 2026 New Bit Labs</copyright>,
+        <tags>msbuild msbuild-sdk sdk build</tags>,
+        <packageTypes>,
+          <packageType name="MSBuildSdk" />,
+        </packageTypes>,
+        <repository type="git" url="https://github.com/newbitlabs/sdk" branch="{Branch}" commit="{Commit}" />,
+      </metadata>,
+    </package>
+  ]
+}

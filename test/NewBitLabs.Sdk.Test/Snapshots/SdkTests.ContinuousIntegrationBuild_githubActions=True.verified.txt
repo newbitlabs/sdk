@@ -1,0 +1,4 @@
+﻿{
+  ContinuousIntegrationBuild: true,
+  PublishRepositoryUrl: true
+}

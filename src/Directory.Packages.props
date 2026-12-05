@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Packages.props, $(MSBuildThisFileDirectory)..))" />
+  <ItemGroup>
+    <PackageVersion Include="Cake.Common" Version="7.0.0" />
+    <PackageVersion Include="Cake.Core" Version="7.0.0" />
+  </ItemGroup>
+</Project>

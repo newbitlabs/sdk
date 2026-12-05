@@ -1,0 +1,10 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Packages.props, $(MSBuildThisFileDirectory)..))" />
+
+  <ItemGroup>
+    <PackageVersion Include="Bogus" Version="35.6.5" />
+    <PackageVersion Include="TUnit" Version="1.90.4" />
+    <!-- Pinned: later Verify releases fall under the Open Source Maintenance Fee (renovate.json disables updates) -->
+    <PackageVersion Include="Verify.TUnit" Version="32.0.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,199 @@
+﻿{
+  Packages: [
+    Docs.0.0.0-dev.nupkg,
+    Docs.0.0.0-dev.snupkg,
+    Lib.0.0.0-dev.nupkg,
+    Lib.0.0.0-dev.snupkg,
+    Manual.0.0.0-dev.nupkg,
+    Manual.0.0.0-dev.snupkg,
+    Own.0.0.0-dev.nupkg,
+    Own.0.0.0-dev.snupkg
+  ],
+  Bin: [
+    src/Docs/bin/Docs/release/Docs.deps.json,
+    src/Docs/bin/Docs/release/Docs.dll,
+    src/Docs/bin/Docs/release/Docs.pdb,
+    src/Internal/bin/Internal/release/Internal.deps.json,
+    src/Internal/bin/Internal/release/Internal.dll,
+    src/Internal/bin/Internal/release/Internal.pdb,
+    src/Lib/bin/Lib/release/Lib.deps.json,
+    src/Lib/bin/Lib/release/Lib.dll,
+    src/Lib/bin/Lib/release/Lib.pdb,
+    src/Manual/bin/Manual/release/Manual.deps.json,
+    src/Manual/bin/Manual/release/Manual.dll,
+    src/Manual/bin/Manual/release/Manual.pdb,
+    src/Own/bin/Own/release/Own.deps.json,
+    src/Own/bin/Own/release/Own.dll,
+    src/Own/bin/Own/release/Own.pdb
+  ],
+  Lib: {
+    Nupkg: [
+      Icon.png,
+      Lib.nuspec,
+      README.md,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Lib.dll,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Snupkg: [
+      Lib.nuspec,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Lib.pdb,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Readme: # Fixture,
+    Nuspec: [
+      <?xml version="1.0" encoding="utf-8"?>,
+      <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">,
+        <metadata>,
+          <id>Lib</id>,
+          <version>0.0.0-dev</version>,
+          <authors>New Bit Labs</authors>,
+          <license type="expression">MIT</license>,
+          <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>,
+          <icon>Icon.png</icon>,
+          <readme>README.md</readme>,
+          <projectUrl>https://github.com/newbitlabs/Fixture</projectUrl>,
+          <description>Fixture repo</description>,
+          <releaseNotes>https://github.com/newbitlabs/Fixture/releases</releaseNotes>,
+          <copyright>Copyright (c) 2026 New Bit Labs</copyright>,
+          <tags>fixture test</tags>,
+          <repository type="git" url="https://github.com/newbitlabs/Fixture" branch="{Branch}" commit="{Commit}" />,
+          <dependencies>,
+            <group targetFramework="net11.0">,
+              <dependency id="Newtonsoft.Json" version="13.0.4" exclude="Build,Analyzers" />,
+            </group>,
+          </dependencies>,
+        </metadata>,
+      </package>
+    ]
+  },
+  Own: {
+    Nupkg: [
+      Icon.png,
+      Own.nuspec,
+      README.md,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Own.dll,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Snupkg: [
+      Own.nuspec,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Own.pdb,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Readme: # Own,
+    Nuspec: [
+      <?xml version="1.0" encoding="utf-8"?>,
+      <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">,
+        <metadata>,
+          <id>Own</id>,
+          <version>0.0.0-dev</version>,
+          <authors>New Bit Labs</authors>,
+          <license type="expression">MIT</license>,
+          <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>,
+          <icon>Icon.png</icon>,
+          <readme>README.md</readme>,
+          <projectUrl>https://github.com/newbitlabs/Fixture</projectUrl>,
+          <description>Own description</description>,
+          <releaseNotes>https://github.com/newbitlabs/Fixture/releases</releaseNotes>,
+          <copyright>Copyright (c) 2026 New Bit Labs</copyright>,
+          <tags>own tags</tags>,
+          <repository type="git" url="https://github.com/newbitlabs/Fixture" branch="{Branch}" commit="{Commit}" />,
+          <dependencies>,
+            <group targetFramework="net11.0" />,
+          </dependencies>,
+        </metadata>,
+      </package>
+    ]
+  },
+  Manual: {
+    Nupkg: [
+      Icon.png,
+      Manual.nuspec,
+      README.md,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Manual.dll,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Snupkg: [
+      Manual.nuspec,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Manual.pdb,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Readme: # Manual,
+    Nuspec: [
+      <?xml version="1.0" encoding="utf-8"?>,
+      <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">,
+        <metadata>,
+          <id>Manual</id>,
+          <version>0.0.0-dev</version>,
+          <authors>New Bit Labs</authors>,
+          <license type="expression">MIT</license>,
+          <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>,
+          <icon>Icon.png</icon>,
+          <readme>README.md</readme>,
+          <projectUrl>https://github.com/newbitlabs/Fixture</projectUrl>,
+          <description>Manual description</description>,
+          <releaseNotes>https://github.com/newbitlabs/Fixture/releases</releaseNotes>,
+          <copyright>Copyright (c) 2026 New Bit Labs</copyright>,
+          <tags>fixture test</tags>,
+          <repository type="git" url="https://github.com/newbitlabs/Fixture" branch="{Branch}" commit="{Commit}" />,
+          <dependencies>,
+            <group targetFramework="net11.0" />,
+          </dependencies>,
+        </metadata>,
+      </package>
+    ]
+  },
+  Docs: {
+    Nupkg: [
+      Docs.nuspec,
+      Icon.png,
+      [Content_Types].xml,
+      _rels/.rels,
+      docs/intro.md,
+      lib/net11.0/Docs.dll,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Snupkg: [
+      Docs.nuspec,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Docs.pdb,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Readme: # Docs,
+    Nuspec: [
+      <?xml version="1.0" encoding="utf-8"?>,
+      <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">,
+        <metadata>,
+          <id>Docs</id>,
+          <version>0.0.0-dev</version>,
+          <authors>New Bit Labs</authors>,
+          <license type="expression">MIT</license>,
+          <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>,
+          <icon>Icon.png</icon>,
+          <readme>docs/intro.md</readme>,
+          <projectUrl>https://github.com/newbitlabs/Fixture</projectUrl>,
+          <description>Fixture repo</description>,
+          <releaseNotes>https://github.com/newbitlabs/Fixture/releases</releaseNotes>,
+          <copyright>Copyright (c) 2026 New Bit Labs</copyright>,
+          <tags>fixture test</tags>,
+          <repository type="git" url="https://github.com/newbitlabs/Fixture" branch="{Branch}" commit="{Commit}" />,
+          <dependencies>,
+            <group targetFramework="net11.0" />,
+          </dependencies>,
+        </metadata>,
+      </package>
+    ]
+  }
+}

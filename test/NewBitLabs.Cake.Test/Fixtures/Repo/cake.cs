@@ -1,0 +1,26 @@
+#:sdk Cake.Sdk
+#:property TargetFramework=net11.0
+#:package NewBitLabs.Cake@{Version:NewBitLabs.Cake}
+
+var target = Argument<string>("target");
+
+// Source helpers, compiled into this script's Program
+AddMinVerTask();
+AddCheckVersionTask();
+AddNugetPushTask();
+
+// Compiled aliases, called through the Program proxies Cake.Sdk generates
+Task("Alias").Does(() =>
+{
+    Information("MinVer: {0}", MinVer());
+    Information("InformationalVersion: {0}", GetInformationalVersion());
+});
+
+Task("Package").Does(() =>
+{
+    var settings = new DotNetMSBuildSettings();
+    Information("Package: {0}", ApplyPackageArgument(settings) ?? "all");
+    Information("Property: {0}", settings.Properties.TryGetValue("Package", out var values) ? string.Join(";", values) : "none");
+});
+
+RunTarget(target);

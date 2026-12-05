@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <MinVerTagPrefix>cake-v</MinVerTagPrefix>
+    <PackageDescription>Cake aliases (e.g. MinVer, Npm, Renovate) and task helpers for Cake.Sdk build scripts</PackageDescription>
+    <PackageTags>cake;cake-addin;cake-sdk;minver;renovate</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Provided by the Cake host: compile against them, never a package dependency -->
+  <ItemGroup>
+    <PackageReference Include="Cake.Common" PrivateAssets="all" />
+    <PackageReference Include="Cake.Core" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--
+    Task helpers extend the script's `partial class Program` (Task, Argument, ...) that Cake.Generator generates in a Cake.Sdk app:
+    packed as source with build/NewBitLabs.Cake.targets, which compiles them only there; never compiled here.
+  -->
+  <ItemGroup>
+    <Compile Remove="Tasks/**" />
+    <None Remove="Tasks/**" />
+    <None Include="Tasks/*.cs" Pack="true" PackagePath="build/Tasks/" />
+    <None Include="build/NewBitLabs.Cake.targets" Pack="true" PackagePath="build/" />
+  </ItemGroup>
+</Project>

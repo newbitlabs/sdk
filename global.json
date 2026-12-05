@@ -1,0 +1,15 @@
+{
+  "sdk": {
+    "version": "11.0.100",
+    "rollForward": "latestFeature",
+    "allowPrerelease": false
+  },
+  "msbuild-sdks": {
+    "Cake.Sdk": "7.0.0",
+    "Microsoft.Build.NoTargets": "3.7.134",
+    "Microsoft.Build.Traversal": "4.1.82"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}

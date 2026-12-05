@@ -1,0 +1,10 @@
+{
+  "sdk": {
+    "version": "11.0.100",
+    "rollForward": "latestFeature",
+    "allowPrerelease": false
+  },
+  "msbuild-sdks": {
+    "Cake.Sdk": "7.0.0"
+  }
+}

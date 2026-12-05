@@ -1,0 +1,13 @@
+﻿{
+  Src: {},
+  Test: {},
+  Lib: {
+    GlobalPackageReference: [
+      MinVer
+    ],
+    PackageReference: [
+      MinVer,
+      Newtonsoft.Json
+    ]
+  }
+}

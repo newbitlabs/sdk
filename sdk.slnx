@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NewBitLabs.Cake/NewBitLabs.Cake.csproj" />
+    <Project Path="src/NewBitLabs.Sdk/NewBitLabs.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/NewBitLabs.Cake.Test/NewBitLabs.Cake.Test.csproj" />
+    <Project Path="test/NewBitLabs.Sdk.Test/NewBitLabs.Sdk.Test.csproj" />
+  </Folder>
+</Solution>

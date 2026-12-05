@@ -1,0 +1,40 @@
+# SDK
+
+The New Bit Labs software development kit: shared build tooling for .NET repos, published as two NuGet packages. A repo pins them once and gets the same build, packaging, versioning and release setup as every other New Bit Labs repo.
+
+| Package | Version | What it does | README |
+|---|---|---|---|
+| NewBitLabs.Cake | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Cake)](https://www.nuget.org/packages/NewBitLabs.Cake) | Aliases and task helpers for a repo's Cake.Sdk build script (`cake.cs`): MinVer versions, a publish version guard, NuGet push, Renovate, npm | [Usage](src/NewBitLabs.Cake/README.md) |
+| NewBitLabs.Sdk | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Sdk)](https://www.nuget.org/packages/NewBitLabs.Sdk) | MSBuild SDK for a repo's `Directory.Build.props`: compiler defaults, artifacts layout, central package management, MinVer versioning, symbols and Source Link, and package metadata (license, URLs, readme, icon) from a few repo values | [Usage](src/NewBitLabs.Sdk/README.md) |
+
+Each package README has its usage.
+
+## Repository
+
+| Path | Contents |
+|---|---|
+| `src/NewBitLabs.Cake` | Cake aliases (compiled) and task helpers (`Tasks/`, packed as source) |
+| `src/NewBitLabs.Sdk` | MSBuild SDK: `Sdk/Sdk.props`, `Sdk/NewBitLabs.Sdk.targets` |
+| `test/` | Fixture repos built against the packed packages, with Verify snapshots |
+| `cake.cs` | This repo's build: restore, build, pack, test, publish |
+
+This repo builds with its own SDK source: the root `Directory.Build.props` imports `src/NewBitLabs.Sdk/Sdk/Sdk.props` by path.
+
+## Build
+
+```shell
+dotnet cake.cs --target=pull-request [--package=Sdk|Cake]
+```
+
+`--package` builds, packs and tests one package; without it, both. Tests run on the packages in `packages/`; from an IDE, run `dotnet cake.cs --target=pack` first.
+
+## Release
+
+Each package has its own tag prefix; MinVer versions it from its tags. [publish.yaml](.github/workflows/publish.yaml) has a job per package.
+
+| Package | Tag |
+|---|---|
+| NewBitLabs.Cake | `cake-vX.Y.Z` |
+| NewBitLabs.Sdk | `sdk-vX.Y.Z` |
+
+A tag on `main` publishes `X.Y.Z`. A manual run publishes a pre-release of the chosen package, or both, from any branch, e.g. `1.2.4-dev.17.5` (run 17, 5 commits after the last tag).

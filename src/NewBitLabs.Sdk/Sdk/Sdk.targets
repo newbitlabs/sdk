@@ -1,0 +1,3 @@
+<Project>
+  <!-- Entry point required of an MSBuild SDK; NewBitLabs.Sdk.targets is imported by Sdk.props after Directory.Build.targets -->
+</Project>

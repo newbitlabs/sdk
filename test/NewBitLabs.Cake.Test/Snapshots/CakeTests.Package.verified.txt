@@ -1,0 +1,46 @@
+﻿{
+  Nupkg: [
+    NewBitLabs.Cake.nuspec,
+    README.md,
+    [Content_Types].xml,
+    _rels/.rels,
+    build/NewBitLabs.Cake.targets,
+    build/Tasks/CheckVersionTask.cs,
+    build/Tasks/MinVerTask.cs,
+    build/Tasks/NugetPushTask.cs,
+    build/Tasks/RenovateTask.cs,
+    lib/net11.0/NewBitLabs.Cake.dll,
+    lib/net11.0/NewBitLabs.Cake.xml,
+    package/services/metadata/core-properties/nuget.psmdcp
+  ],
+  Snupkg: [
+    NewBitLabs.Cake.nuspec,
+    [Content_Types].xml,
+    _rels/.rels,
+    lib/net11.0/NewBitLabs.Cake.pdb,
+    package/services/metadata/core-properties/nuget.psmdcp
+  ],
+  Readme: # NewBitLabs.Cake,
+  Nuspec: [
+    <?xml version="1.0" encoding="utf-8"?>,
+    <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">,
+      <metadata>,
+        <id>NewBitLabs.Cake</id>,
+        <version>{Version}</version>,
+        <authors>New Bit Labs</authors>,
+        <license type="expression">MIT</license>,
+        <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>,
+        <readme>README.md</readme>,
+        <projectUrl>https://github.com/newbitlabs/sdk</projectUrl>,
+        <description>Cake aliases (e.g. MinVer, Npm, Renovate) and task helpers for Cake.Sdk build scripts</description>,
+        <releaseNotes>https://github.com/newbitlabs/sdk/releases</releaseNotes>,
+        <copyright>Copyright (c) 2026 New Bit Labs</copyright>,
+        <tags>cake cake-addin cake-sdk minver renovate</tags>,
+        <repository type="git" url="https://github.com/newbitlabs/sdk" branch="{Branch}" commit="{Commit}" />,
+        <dependencies>,
+          <group targetFramework="net11.0" />,
+        </dependencies>,
+      </metadata>,
+    </package>
+  ]
+}

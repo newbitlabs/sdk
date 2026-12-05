@@ -1,0 +1,43 @@
+# NewBitLabs.Cake
+
+[![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Cake)](https://www.nuget.org/packages/NewBitLabs.Cake)
+
+Cake aliases and task helpers for [Cake.Sdk](https://www.nuget.org/packages/Cake.Sdk) build scripts (`cake.cs`), loaded with `#:package`:
+
+- **Aliases** (compiled): the MinVer version of the repo, the `--package` argument, the script's informational version, `npm` and Renovate runs.
+- **Task helpers** (source): ready-made tasks for the MinVer version, the publish version guard, NuGet push and Renovate.
+
+```csharp
+#:sdk Cake.Sdk
+#:package NewBitLabs.Cake@1.0.0
+
+AddMinVerTask();
+Task("Script").Does(() => Information("Script version: {0}", GetInformationalVersion()));
+
+RunTarget(Argument<string>("target"));
+```
+
+## Aliases
+
+Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix `v`, auto-increment `patch`, pre-release identifiers `dev`.
+
+| Alias | Runs |
+|---|---|
+| `MinVer(tagPrefix, autoIncrement, defaultPreReleaseIdentifiers)` | `minver-cli` via `dotnet tool exec`; returns the current version, e.g. `1.2.4-dev.3` |
+| `ApplyPackageArgument(settings)` | Reads `--package`, e.g. `Sdk`, or `null`; fails unless a folder `src/*.<package>` exists; sets it as the MSBuild property `Package` on `settings`. For repos selecting one of several packages |
+| `GetInformationalVersion()` | The build script's `AssemblyInformationalVersionAttribute`, e.g. `1.2.4-dev.3+<commit>` with MinVer |
+| `Npm(workingDirectory, arguments)` | `npm` |
+| `Renovate(repository, platform, dryRun)` | `npx renovate@<version>`, a pinned version |
+
+## Task helpers
+
+Source files compiled into the script's `Program`, only in a Cake.Sdk app (a project referencing Cake.Generator). Other projects, such as Cake Frosting, get only the aliases.
+
+| Helper | Task | Arguments |
+|---|---|---|
+| `AddMinVerTask(name, tagPrefix)` | Logs the `MinVer` version | `--increment=patch\|minor\|major` |
+| `AddCheckVersionTask(name, packages, tagPrefix)` | Fails unless every package has the tag's version without `tagPrefix` (GitHub Actions tag run) or a pre-release version (any other run). For repos tagging several packages with their own prefixes | `GITHUB_REF_TYPE`, `GITHUB_REF_NAME` |
+| `AddNugetPushTask(name, packages)` | `dotnet nuget push` | `--nuget-source` or `NUGET_SOURCE`; `NUGET_API_KEY` |
+| `AddRenovateTask(name)` | Renovate | `--repository`, `--platform` or `RENOVATE_PLATFORM`, `--dry-run`; `RENOVATE_TOKEN` |
+
+Requires .NET 11.

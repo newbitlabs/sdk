@@ -1,0 +1,9 @@
+﻿{
+  Copyright: Copyright (c) 2026 New Bit Labs,
+  PackageDescription: Fixture repo,
+  PackageLicenseExpression: MIT,
+  PackageProjectUrl: https://github.com/newbitlabs/Fixture,
+  PackageReleaseNotes: https://github.com/newbitlabs/Fixture/releases,
+  PackageTags: fixture;test,
+  RepositoryUrl: https://github.com/newbitlabs/Fixture
+}

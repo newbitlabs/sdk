@@ -1,0 +1,49 @@
+<Project>
+  <!--
+    Imported by Sdk.props through CustomAfterDirectoryBuildTargets, after Directory.Build.targets.
+    Not Sdk.targets: <Project Sdk="NewBitLabs.Sdk"> imports that at the end of Directory.Build.props, before the project body.
+    Loaded after the project body: derives package values from repo values. A value set by the project is kept.
+  -->
+
+  <PropertyGroup>
+    <RepositoryUrl Condition="'$(RepositoryUrl)' == '' and '$(OrganizationUrl)' != '' and '$(RepositoryName)' != ''">$(OrganizationUrl)/$(RepositoryName)</RepositoryUrl>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <PackageProjectUrl Condition="'$(PackageProjectUrl)' == ''">$(RepositoryUrl)</PackageProjectUrl>
+    <Copyright Condition="'$(Copyright)' == '' and '$(Year)' != ''">Copyright (c) $(Year) $(Authors)</Copyright>
+    <PackageLicenseExpression Condition="'$(PackageLicenseExpression)' == '' and '$(PackageLicenseFile)' == ''">$(RepositoryLicense)</PackageLicenseExpression>
+    <PackageDescription Condition="'$(PackageDescription)' == ''">$(Description)</PackageDescription>
+    <PackageDescription Condition="'$(PackageDescription)' == ''">$(RepositoryDescription)</PackageDescription>
+    <PackageTags Condition="'$(PackageTags)' == ''">$(RepositoryTags)</PackageTags>
+    <PackageReleaseNotes Condition="'$(PackageReleaseNotes)' == '' and '$(RepositoryUrl)' != ''">$(RepositoryUrl)/releases</PackageReleaseNotes>
+  </PropertyGroup>
+
+  <!--
+    Readme and icon. PackageReadmeFile / PackageIcon set by the project: packed from that path relative to the project, if it exists.
+    Not set: root README.md / Icon.png, if they exist. Remove then Include keeps one item per file, whether or not the project added its own.
+  -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <_NblPackReadmeSource Condition="'$(PackageReadmeFile)' != '' and Exists('$(MSBuildProjectDirectory)/$(PackageReadmeFile)')">$(MSBuildProjectDirectory)/$(PackageReadmeFile)</_NblPackReadmeSource>
+    <_NblPackReadmeSource Condition="'$(PackageReadmeFile)' == '' and '$(NblRepositoryRoot)' != '' and Exists('$(NblRepositoryRoot)README.md')">$(NblRepositoryRoot)README.md</_NblPackReadmeSource>
+    <PackageReadmeFile Condition="'$(PackageReadmeFile)' == '' and '$(_NblPackReadmeSource)' != ''">README.md</PackageReadmeFile>
+
+    <_NblPackIconSource Condition="'$(PackageIcon)' != '' and Exists('$(MSBuildProjectDirectory)/$(PackageIcon)')">$(MSBuildProjectDirectory)/$(PackageIcon)</_NblPackIconSource>
+    <_NblPackIconSource Condition="'$(PackageIcon)' == '' and '$(NblRepositoryRoot)' != '' and Exists('$(NblRepositoryRoot)Icon.png')">$(NblRepositoryRoot)Icon.png</_NblPackIconSource>
+    <PackageIcon Condition="'$(PackageIcon)' == '' and '$(_NblPackIconSource)' != ''">Icon.png</PackageIcon>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_NblPackReadmeSource)' != ''">
+    <None Remove="$(_NblPackReadmeSource)" />
+    <None Include="$(_NblPackReadmeSource)" Pack="true" PackagePath="$(PackageReadmeFile)">
+      <Visible Condition="'$(PackageReadmeFile)' != '' and !Exists('$(MSBuildProjectDirectory)/$(PackageReadmeFile)')">false</Visible>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_NblPackIconSource)' != ''">
+    <None Remove="$(_NblPackIconSource)" />
+    <None Include="$(_NblPackIconSource)" Pack="true" PackagePath="$(PackageIcon)">
+      <Visible Condition="'$(PackageIcon)' != '' and !Exists('$(MSBuildProjectDirectory)/$(PackageIcon)')">false</Visible>
+    </None>
+  </ItemGroup>
+</Project>

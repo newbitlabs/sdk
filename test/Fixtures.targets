@@ -1,0 +1,28 @@
+<Project>
+  <!--
+    Fixture test infrastructure for a test project.
+    Tests copy Fixtures/<name> to a temp folder that restores NewBitLabs.* from packages/, filled by the Pack task of cake.cs.
+  -->
+  <PropertyGroup>
+    <FixtureNuGetPackagesPath>$(ArtifactsPath)/nuget-packages/</FixtureNuGetPackagesPath>
+    <!-- Verify looks for a solution file; this repo builds through Traversal projects -->
+    <SolutionDir>$(MSBuildThisFileDirectory)../</SolutionDir>
+    <SolutionName>sdk</SolutionName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Verify.TUnit" />
+    <Using Include="NewBitLabs.Testing" />
+    <Using Include="VerifyTUnit" />
+    <Using Include="VerifyTUnit.Verifier" Static="true" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Fixture repos are built in a temp folder, never compiled here -->
+  <ItemGroup>
+    <Compile Remove="Fixtures/**" />
+    <AssemblyMetadata Include="Fixtures" Value="$(MSBuildProjectDirectory)/Fixtures" />
+    <AssemblyMetadata Include="Feed" Value="$(PackageOutputPath)" />
+    <AssemblyMetadata Include="NuGetPackages" Value="$(FixtureNuGetPackagesPath)" />
+  </ItemGroup>
+</Project>

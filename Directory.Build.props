@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <Authors>New Bit Labs</Authors>
+    <OrganizationUrl>https://github.com/newbitlabs</OrganizationUrl>
+    <RepositoryName>sdk</RepositoryName>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryLicense>MIT</RepositoryLicense>
+    <RepositoryDescription>MSBuild SDK and Cake helpers shared by New Bit Labs .NET repos</RepositoryDescription>
+    <RepositoryTags>msbuild;sdk;cake;build</RepositoryTags>
+    <Year>2026</Year>
+  </PropertyGroup>
+
+  <!-- This repo builds with its own SDK source; consumers use <Project Sdk="NewBitLabs.Sdk"> -->
+  <Import Project="src/NewBitLabs.Sdk/Sdk/Sdk.props" />
+</Project>
