@@ -23,7 +23,7 @@
   Readme: # NewBitLabs.Cake,
   Nuspec: [
     <?xml version="1.0" encoding="utf-8"?>,
-    <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">,
+    <package xmlns="http://schemas.microsoft.com/packaging/{Schema}/nuspec.xsd">,
       <metadata>,
         <id>NewBitLabs.Cake</id>,
         <version>{Version}</version>,

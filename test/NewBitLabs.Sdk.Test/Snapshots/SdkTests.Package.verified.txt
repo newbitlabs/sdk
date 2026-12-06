@@ -13,7 +13,7 @@
   Readme: # NewBitLabs.Sdk,
   Nuspec: [
     <?xml version="1.0" encoding="utf-8"?>,
-    <package xmlns="http://schemas.microsoft.com/packaging/2011/10/nuspec.xsd">,
+    <package xmlns="http://schemas.microsoft.com/packaging/{Schema}/nuspec.xsd">,
       <metadata>,
         <id>NewBitLabs.Sdk</id>,
         <version>{Version}</version>,

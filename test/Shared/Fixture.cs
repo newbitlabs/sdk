@@ -105,11 +105,16 @@ public sealed partial class Fixture : IDisposable
             .SingleOrDefault()
         ?? throw new InvalidOperationException($"No {id} package in {FeedPath}: run `dotnet cake.cs --target=pack` first");
 
-    /// <summary>The <c>.nupkg</c> and <c>.snupkg</c> of <paramref name="id"/> in the feed; its version scrubbed to <c>{Version}</c>.</summary>
+    /// <summary>
+    /// The <c>.nupkg</c> and <c>.snupkg</c> of <paramref name="id"/> in the feed; its version scrubbed to <c>{Version}</c>
+    /// and its nuspec schema to <c>{Schema}</c> (NuGet picks the schema from the version: a pre-release needs a newer one).
+    /// </summary>
     public static Package FeedPackage(string id)
     {
         var version = FeedVersion(id);
-        return Inspect(Path.Combine(FeedPath, $"{id}.{version}"), value => ScrubCommon(value).Replace($"<version>{version}</version>", "<version>{Version}</version>"));
+        return Inspect(Path.Combine(FeedPath, $"{id}.{version}"), value => NuspecSchemaRegex()
+            .Replace(ScrubCommon(value), "http://schemas.microsoft.com/packaging/{Schema}/nuspec.xsd")
+            .Replace($"<version>{version}</version>", "<version>{Version}</version>"));
     }
 
     public string Resolve(string relative) => Path.Combine(Root, relative);
@@ -299,6 +304,9 @@ public sealed partial class Fixture : IDisposable
 
     [GeneratedRegex(@"\{Version:([\w.]+)\}")]
     private static partial Regex VersionPlaceholderRegex();
+
+    [GeneratedRegex(@"http://schemas\.microsoft\.com/packaging/\d{4}/\d{2}/nuspec\.xsd")]
+    private static partial Regex NuspecSchemaRegex();
 }
 
 /// <param name="Nupkg">Entries of the <c>.nupkg</c>.</param>
