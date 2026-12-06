@@ -23,7 +23,7 @@ This repo builds with its own SDK source: the root `Directory.Build.props` impor
 ## Build
 
 ```shell
-dotnet cake.cs --target=pull-request [--package=Sdk|Cake]
+dotnet cake.cs --target=pull-request [--package=Cake|Sdk]
 ```
 
 `--package` builds, packs and tests one package; without it, both. Tests run on the packages in `packages/`; from an IDE, run `dotnet cake.cs --target=pack` first.

@@ -15,8 +15,8 @@ var package = ApplyPackageArgument(buildSettings);
 Information("Version: v{0}", GetInformationalVersion());
 
 var renovate = AddRenovateTask();
-var minVerSdk = AddMinVerTask("MinVer-Sdk", "sdk-v");
 var minVerCake = AddMinVerTask("MinVer-Cake", "cake-v");
+var minVerSdk = AddMinVerTask("MinVer-Sdk", "sdk-v");
 
 var restore = Task("Restore")
     .Does(() => DotNetRestore(rootProject, new()
