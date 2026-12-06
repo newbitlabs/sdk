@@ -1,6 +1,7 @@
 <Project>
   <!--
-    Imported by Sdk.props through CustomAfterDirectoryBuildTargets, after Directory.Build.targets.
+    Imported by Sdk.props through CustomAfterDirectoryBuildTargets, after Directory.Build.targets,
+    and in the outer build of a TargetFrameworks project through CustomAfterMicrosoftCommonCrossTargetingTargets, before it.
     Not Sdk.targets: <Project Sdk="NewBitLabs.Sdk"> imports that at the end of Directory.Build.props, before the project body.
     Loaded after the project body: derives package values from repo values. A value set by the project is kept.
   -->

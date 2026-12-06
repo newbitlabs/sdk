@@ -5,9 +5,14 @@
     Values derived from repo values are computed in NewBitLabs.Sdk.targets.
   -->
 
-  <!-- NewBitLabs.Sdk.targets: imported after Directory.Build.targets, so after the project body -->
+  <!--
+    NewBitLabs.Sdk.targets: imported after the project body.
+    Per-framework builds: after Directory.Build.targets. The outer build of a TargetFrameworks project (where pack runs)
+    has no such hook; its hook is imported before Directory.Build.targets, and only if every listed file exists.
+  -->
   <PropertyGroup>
     <CustomAfterDirectoryBuildTargets>$(CustomAfterDirectoryBuildTargets);$(MSBuildThisFileDirectory)NewBitLabs.Sdk.targets</CustomAfterDirectoryBuildTargets>
+    <CustomAfterMicrosoftCommonCrossTargetingTargets>$(CustomAfterMicrosoftCommonCrossTargetingTargets);$(MSBuildThisFileDirectory)NewBitLabs.Sdk.targets</CustomAfterMicrosoftCommonCrossTargetingTargets>
   </PropertyGroup>
 
   <!-- Repository root: the folder of the nearest global.json (needed to pin this SDK under msbuild-sdks) -->

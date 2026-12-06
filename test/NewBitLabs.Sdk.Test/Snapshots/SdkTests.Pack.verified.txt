@@ -6,6 +6,8 @@
     Lib.0.0.0-dev.snupkg,
     Manual.0.0.0-dev.nupkg,
     Manual.0.0.0-dev.snupkg,
+    Multi.0.0.0-dev.nupkg,
+    Multi.0.0.0-dev.snupkg,
     Own.0.0.0-dev.nupkg,
     Own.0.0.0-dev.snupkg
   ],
@@ -22,6 +24,9 @@
     src/Manual/bin/Manual/release/Manual.deps.json,
     src/Manual/bin/Manual/release/Manual.dll,
     src/Manual/bin/Manual/release/Manual.pdb,
+    src/Multi/bin/Multi/release_net11.0/Multi.deps.json,
+    src/Multi/bin/Multi/release_net11.0/Multi.dll,
+    src/Multi/bin/Multi/release_net11.0/Multi.pdb,
     src/Own/bin/Own/release/Own.deps.json,
     src/Own/bin/Own/release/Own.dll,
     src/Own/bin/Own/release/Own.pdb
@@ -183,6 +188,48 @@
           <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>,
           <icon>Icon.png</icon>,
           <readme>docs/intro.md</readme>,
+          <projectUrl>https://github.com/newbitlabs/Fixture</projectUrl>,
+          <description>Fixture repo</description>,
+          <releaseNotes>https://github.com/newbitlabs/Fixture/releases</releaseNotes>,
+          <copyright>Copyright (c) 2026 New Bit Labs</copyright>,
+          <tags>fixture test</tags>,
+          <repository type="git" url="https://github.com/newbitlabs/Fixture" branch="{Branch}" commit="{Commit}" />,
+          <dependencies>,
+            <group targetFramework="net11.0" />,
+          </dependencies>,
+        </metadata>,
+      </package>
+    ]
+  },
+  Multi: {
+    Nupkg: [
+      Icon.png,
+      Multi.nuspec,
+      README.md,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Multi.dll,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Snupkg: [
+      Multi.nuspec,
+      [Content_Types].xml,
+      _rels/.rels,
+      lib/net11.0/Multi.pdb,
+      package/services/metadata/core-properties/nuget.psmdcp
+    ],
+    Readme: # Fixture,
+    Nuspec: [
+      <?xml version="1.0" encoding="utf-8"?>,
+      <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">,
+        <metadata>,
+          <id>Multi</id>,
+          <version>0.0.0-dev</version>,
+          <authors>New Bit Labs</authors>,
+          <license type="expression">MIT</license>,
+          <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>,
+          <icon>Icon.png</icon>,
+          <readme>README.md</readme>,
           <projectUrl>https://github.com/newbitlabs/Fixture</projectUrl>,
           <description>Fixture repo</description>,
           <releaseNotes>https://github.com/newbitlabs/Fixture/releases</releaseNotes>,

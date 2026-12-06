@@ -71,7 +71,10 @@ Defaults, each applied only when the property is empty.
 
 ## NewBitLabs.Sdk.targets
 
-Imported by `Sdk.props` after `Directory.Build.targets`, so after the project body. A value set by the project is kept. (`Sdk.targets` is empty: `<Project Sdk>` imports it before the project body.)
+Imported by `Sdk.props` after the project body, so a value set by the project is kept. (`Sdk.targets` is empty: `<Project Sdk>` imports it before the project body.)
+
+- Per-framework builds: through `CustomAfterDirectoryBuildTargets`, after `Directory.Build.targets`.
+- Outer build of a `TargetFrameworks` project, where pack runs: through `CustomAfterMicrosoftCommonCrossTargetingTargets`, before `Directory.Build.targets`, so values set there are not seen. MSBuild imports that list only if every file in it exists: one missing file, from any source, leaves these values out of such packages.
 
 | Property | From |
 |---|---|

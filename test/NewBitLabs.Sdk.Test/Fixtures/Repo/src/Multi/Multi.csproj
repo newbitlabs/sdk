@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TargetFrameworks, even with one: packed by the outer (cross-targeting) build, with the same values as Lib -->
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+</Project>

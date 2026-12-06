@@ -12,6 +12,7 @@ public class SdkTests
     /// Build then pack <c>src/dirs.proj</c>: packable projects produce a <c>.nupkg</c> and a <c>.snupkg</c> with the <c>.pdb</c> (NU5017 regression),
     /// <c>IsPackable=false</c> builds without a package, readme and icon follow <c>PackageReadmeFile</c> / <c>PackageIcon</c>,
     /// and the consumer's <c>PackageVersion</c> applies next to the SDK's <c>GlobalPackageReference</c>.
+    /// A <c>TargetFrameworks</c> project gets the same package values from its outer build.
     /// </summary>
     [Test]
     public async Task Pack()
@@ -28,6 +29,7 @@ public class SdkTests
             Own = repo.Package("Own"),
             Manual = repo.Package("Manual"),
             Docs = repo.Package("Docs"),
+            Multi = repo.Package("Multi"),
         });
     }
 
