@@ -4,12 +4,12 @@ public class SdkTests
 {
     static readonly Dictionary<string, string> NoCi = [];
 
-    /// <summary>The SDK package: <c>Sdk/Sdk.props</c>, <c>Sdk/Sdk.targets</c> and <c>Sdk/NewBitLabs.Sdk.targets</c>, its README, no assembly, no dependencies.</summary>
+    /// <summary>The SDK package: <c>Sdk/Sdk.props</c>, <c>Sdk/Sdk.targets</c>, <c>Sdk/NewBitLabs.Sdk.Before.targets</c> and <c>Sdk/NewBitLabs.Sdk.targets</c>, its README, no assembly, no dependencies.</summary>
     [Test]
     public async Task Package() => await Verify(Fixture.FeedPackage("NewBitLabs.Sdk"));
 
     /// <summary>
-    /// Build then pack <c>src/dirs.proj</c>: packable projects produce a <c>.nupkg</c> and a <c>.snupkg</c> with the <c>.pdb</c> (NU5017 regression),
+    /// Build then pack <c>src/dirs.proj</c>: packable projects produce a <c>.nupkg</c> with the XML documentation and a <c>.snupkg</c> with the <c>.pdb</c> (NU5017 regression),
     /// <c>IsPackable=false</c> builds without a package, readme and icon follow <c>PackageReadmeFile</c> / <c>PackageIcon</c>,
     /// and the consumer's <c>PackageVersion</c> applies next to the SDK's <c>GlobalPackageReference</c>.
     /// A <c>TargetFrameworks</c> project gets the same package values from its outer build.
@@ -33,7 +33,7 @@ public class SdkTests
         });
     }
 
-    /// <summary>Defaults from <c>Sdk.props</c> and values from <c>NewBitLabs.Sdk.targets</c>, for a packable and a non-packable project.</summary>
+    /// <summary>Defaults from <c>Sdk.props</c> and values from <c>NewBitLabs.Sdk.Before.targets</c> and <c>NewBitLabs.Sdk.targets</c>, for a packable and a non-packable project.</summary>
     [Test]
     [Arguments("Lib")]
     [Arguments("Internal")]
@@ -44,7 +44,7 @@ public class SdkTests
             "LangVersion", "Nullable", "ImplicitUsings", "IsPackable", "ManagePackageVersionsCentrally",
             "UseArtifactsOutput", "ArtifactsPath", "PackageOutputPath", "NblRepositoryRoot",
             "MinVerTagPrefix", "MinVerDefaultPreReleaseIdentifiers",
-            "DebugType", "IncludeSymbols", "SymbolPackageFormat", "EmbedUntrackedSources", "PublishRepositoryUrl",
+            "DebugType", "IncludeSymbols", "SymbolPackageFormat", "EmbedUntrackedSources", "PublishRepositoryUrl", "GenerateDocumentationFile",
             "Authors", "RepositoryType", "RepositoryUrl", "PackageProjectUrl", "Copyright", "PackageLicenseExpression",
             "PackageDescription", "PackageTags", "PackageReleaseNotes", "PackageReadmeFile", "PackageIcon"));
     }
@@ -96,6 +96,56 @@ public class SdkTests
         using var repo = Fixture.Create("Repo");
         var environment = githubActions ? new Dictionary<string, string> { ["GITHUB_ACTIONS"] = "true" } : NoCi;
         await Verify(repo.Properties("src/Lib", environment, "ContinuousIntegrationBuild", "PublishRepositoryUrl"));
+    }
+
+    /// <summary>
+    /// Errors: a switch expression missing a named enum value (CS8509), a nullable warning (CS8603), a task not awaited (CS4014).
+    /// Allowed: a discard arm, a discarded task, and a switch handling every named enum value without a discard arm, which warns (CS8524).
+    /// </summary>
+    [Test]
+    public async Task Errors()
+    {
+        using var repo = Fixture.Create("Repo");
+        File.WriteAllText(repo.Resolve("src/Lib/Allowed.cs"), """
+            namespace Lib;
+
+            public enum Color { Red, Green }
+
+            public static class Allowed
+            {
+                public static int Named(Color color) => color switch { Color.Red => 1, Color.Green => 2 };
+                public static int Discard(Color color) => color switch { Color.Red => 1, _ => 0 };
+                public static async Task Discarded() { _ = Work(); await Task.Yield(); }
+                static async Task Work() => await Task.Yield();
+            }
+            """);
+        var allowed = repo.Dotnet("build", "src/Lib");
+        await Assert.That(allowed).Contains("warning CS8524");
+
+        File.WriteAllText(repo.Resolve("src/Lib/Errors.cs"), """
+            namespace Lib;
+
+            public static class Errors
+            {
+                public static int Missing(Color color) => color switch { Color.Red => 1 };
+                public static string Nullable(string? value) => value;
+                public static async Task NotAwaited() { Work(); await Task.Yield(); }
+                static async Task Work() => await Task.Yield();
+            }
+            """);
+        string output;
+        try
+        {
+            output = repo.Dotnet("build", "src/Lib");
+        }
+        catch (InvalidOperationException exception)
+        {
+            output = exception.Message;
+        }
+
+        await Assert.That(output).Contains("error CS8509");
+        await Assert.That(output).Contains("error CS8603");
+        await Assert.That(output).Contains("error CS4014");
     }
 
     /// <summary>

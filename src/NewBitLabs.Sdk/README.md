@@ -7,6 +7,7 @@ MSBuild SDK with the build, package and symbol defaults for New Bit Labs .NET re
 A repo sets its values (authors, URLs, license, description) once in `Directory.Build.props` and gets:
 
 - compiler defaults: latest C#, nullable, implicit usings, shared `NoWarn` and `WarningsAsErrors`;
+- XML documentation in packages, with a warning for each public member without docs;
 - all output under `artifacts/`, packages under `packages/`;
 - central package management, with MinVer versioning from git tags;
 - symbol packages, Source Link and reproducible CI builds;
@@ -62,6 +63,7 @@ Defaults, each applied only when the property is empty.
 | Area | Values |
 |---|---|
 | Common | `LangVersion=latest`, `Nullable=enable`, `ImplicitUsings=true`, `Configuration=Debug`, shared `NoWarn` and `WarningsAsErrors` |
+| Errors | Non-exhaustive switch expressions (`CS8509`), nullable warnings, tasks not awaited (`CS4014`; a discard `_ = Task()` is allowed). A switch handling every named enum value but no `_` arm stays a warning (`CS8524`) |
 | Versioning | `MinVerTagPrefix=v`, `MinVerDefaultPreReleaseIdentifiers=dev`; `MinVer` as `GlobalPackageReference` |
 | Output | `UseArtifactsOutput`, `ArtifactsPath=<root>/artifacts/<project path>`, `PackageOutputPath=<root>/packages` |
 | Packages | `IsPackable=false`, `ManagePackageVersionsCentrally=true` |
@@ -76,6 +78,14 @@ Defaults, each applied only when the property is empty.
 The Traversal SDK defaults `TargetFramework` to `net45`. A `dirs.proj` then fails restore with NU1202 for package references it inherits from a `Directory.Build.props`, such as TUnit, and gets pre-.NET 8 defaults, such as Debug for `dotnet publish` ([microsoft/MSBuildSdks#602](https://github.com/microsoft/MSBuildSdks/issues/602)).
 
 `Sdk.props` sets `TargetFramework` of Traversal projects to the newest .NET of the SDK, `net$(NETCoreAppMaximumVersion)`, as proposed upstream in [microsoft/MSBuildSdks#610](https://github.com/microsoft/MSBuildSdks/pull/610). A `TargetFramework` set in the Traversal project wins.
+
+## NewBitLabs.Sdk.Before.targets
+
+Imported by `Sdk.props` through `BeforeMicrosoftNETSdkTargets`: after the project body, before Microsoft.NET.Sdk reads its compiler settings. A value set by the project is kept.
+
+| Property | Value |
+|---|---|
+| `GenerateDocumentationFile` | `true` for packable projects: the package gets `<assembly>.xml` next to the assembly, for IntelliSense descriptions, and public members without docs warn (`CS1591`) |
 
 ## NewBitLabs.Sdk.targets
 

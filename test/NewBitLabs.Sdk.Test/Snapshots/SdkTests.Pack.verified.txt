@@ -15,21 +15,26 @@
     src/Docs/bin/Docs/release/Docs.deps.json,
     src/Docs/bin/Docs/release/Docs.dll,
     src/Docs/bin/Docs/release/Docs.pdb,
+    src/Docs/bin/Docs/release/Docs.xml,
     src/Internal/bin/Internal/release/Internal.deps.json,
     src/Internal/bin/Internal/release/Internal.dll,
     src/Internal/bin/Internal/release/Internal.pdb,
     src/Lib/bin/Lib/release/Lib.deps.json,
     src/Lib/bin/Lib/release/Lib.dll,
     src/Lib/bin/Lib/release/Lib.pdb,
+    src/Lib/bin/Lib/release/Lib.xml,
     src/Manual/bin/Manual/release/Manual.deps.json,
     src/Manual/bin/Manual/release/Manual.dll,
     src/Manual/bin/Manual/release/Manual.pdb,
+    src/Manual/bin/Manual/release/Manual.xml,
     src/Multi/bin/Multi/release_net11.0/Multi.deps.json,
     src/Multi/bin/Multi/release_net11.0/Multi.dll,
     src/Multi/bin/Multi/release_net11.0/Multi.pdb,
+    src/Multi/bin/Multi/release_net11.0/Multi.xml,
     src/Own/bin/Own/release/Own.deps.json,
     src/Own/bin/Own/release/Own.dll,
-    src/Own/bin/Own/release/Own.pdb
+    src/Own/bin/Own/release/Own.pdb,
+    src/Own/bin/Own/release/Own.xml
   ],
   Lib: {
     Nupkg: [
@@ -39,6 +44,7 @@
       [Content_Types].xml,
       _rels/.rels,
       lib/net11.0/Lib.dll,
+      lib/net11.0/Lib.xml,
       package/services/metadata/core-properties/nuget.psmdcp
     ],
     Snupkg: [
@@ -83,6 +89,7 @@
       [Content_Types].xml,
       _rels/.rels,
       lib/net11.0/Own.dll,
+      lib/net11.0/Own.xml,
       package/services/metadata/core-properties/nuget.psmdcp
     ],
     Snupkg: [
@@ -125,6 +132,7 @@
       [Content_Types].xml,
       _rels/.rels,
       lib/net11.0/Manual.dll,
+      lib/net11.0/Manual.xml,
       package/services/metadata/core-properties/nuget.psmdcp
     ],
     Snupkg: [
@@ -167,6 +175,7 @@
       _rels/.rels,
       docs/intro.md,
       lib/net11.0/Docs.dll,
+      lib/net11.0/Docs.xml,
       package/services/metadata/core-properties/nuget.psmdcp
     ],
     Snupkg: [
@@ -209,6 +218,7 @@
       [Content_Types].xml,
       _rels/.rels,
       lib/net11.0/Multi.dll,
+      lib/net11.0/Multi.xml,
       package/services/metadata/core-properties/nuget.psmdcp
     ],
     Snupkg: [

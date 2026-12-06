@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Imported by Sdk.props through BeforeMicrosoftNETSdkTargets: after the project body, before Microsoft.NET.Sdk.BeforeCommon.targets,
+    which turns an empty GenerateDocumentationFile into false. A value set by the project is kept.
+  -->
+
+  <!-- Packable projects: XML documentation, packed next to the assembly; members without docs warn (CS1591) -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <GenerateDocumentationFile Condition="'$(GenerateDocumentationFile)' == ''">true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

@@ -2,6 +2,7 @@
   Nupkg: [
     NewBitLabs.Sdk.nuspec,
     README.md,
+    Sdk/NewBitLabs.Sdk.Before.targets,
     Sdk/NewBitLabs.Sdk.targets,
     Sdk/Sdk.props,
     Sdk/Sdk.targets,

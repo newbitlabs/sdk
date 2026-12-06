@@ -4,6 +4,7 @@
   Copyright: Copyright (c) 2026 New Bit Labs,
   DebugType: portable,
   EmbedUntrackedSources: true,
+  GenerateDocumentationFile: true,
   ImplicitUsings: true,
   IncludeSymbols: true,
   IsPackable: true,

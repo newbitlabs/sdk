@@ -15,6 +15,11 @@
     <CustomAfterMicrosoftCommonCrossTargetingTargets>$(CustomAfterMicrosoftCommonCrossTargetingTargets);$(MSBuildThisFileDirectory)NewBitLabs.Sdk.targets</CustomAfterMicrosoftCommonCrossTargetingTargets>
   </PropertyGroup>
 
+  <!-- NewBitLabs.Sdk.Before.targets: imported after the project body, before Microsoft.NET.Sdk reads its compiler settings -->
+  <PropertyGroup>
+    <BeforeMicrosoftNETSdkTargets>$(BeforeMicrosoftNETSdkTargets);$(MSBuildThisFileDirectory)NewBitLabs.Sdk.Before.targets</BeforeMicrosoftNETSdkTargets>
+  </PropertyGroup>
+
   <!-- Repository root: the folder of the nearest global.json (needed to pin this SDK under msbuild-sdks) -->
   <PropertyGroup>
     <NblRepositoryRoot Condition="'$(NblRepositoryRoot)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildProjectDirectory), global.json))</NblRepositoryRoot>
@@ -27,8 +32,9 @@
     <Nullable Condition="'$(Nullable)' == ''">enable</Nullable>
     <ImplicitUsings Condition="'$(ImplicitUsings)' == ''">true</ImplicitUsings>
     <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
-    <NoWarn>$(NoWarn);CS8509;IDE0039;IDE0130;IDE0290;IDE0060;RZ10012;IDE0052;BL0007;NU5128</NoWarn>
-    <WarningsAsErrors>$(WarningsAsErrors);RZ2012</WarningsAsErrors>
+    <!-- Errors: non-exhaustive switch expressions (CS8509), nullable warnings, tasks not awaited (CS4014). A switch missing only unnamed enum values stays a warning (CS8524). -->
+    <NoWarn>$(NoWarn);IDE0039;IDE0130;IDE0290;IDE0060;RZ10012;IDE0052;BL0007;NU5128</NoWarn>
+    <WarningsAsErrors>$(WarningsAsErrors);RZ2012;CS8509;nullable;CS4014</WarningsAsErrors>
   </PropertyGroup>
 
   <!-- Versioning -->

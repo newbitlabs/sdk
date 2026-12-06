@@ -4,6 +4,7 @@
   Copyright: ,
   DebugType: portable,
   EmbedUntrackedSources: true,
+  GenerateDocumentationFile: false,
   ImplicitUsings: true,
   IncludeSymbols: true,
   IsPackable: false,
