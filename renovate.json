@@ -40,14 +40,27 @@
       "groupName": "Microsoft platform packages"
     },
     {
-      "description": "MinVer in Sdk.props and minver-cli in the MinVer alias stay on the same version",
-      "matchPackageNames": ["MinVer", "minver-cli"],
-      "groupName": "MinVer"
+      "description": "Cake.Sdk hosts the scripts; Cake.Common and Cake.Core are what the aliases compile against; non-major updates stay in the all-minor-patch group",
+      "matchPackageNames": [
+        "Cake.Common",
+        "Cake.Core",
+        "Cake.Sdk"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "Cake"
     },
     {
-      "description": "Cake.Sdk hosts the scripts; Cake.Core and Cake.Common are what the aliases compile against",
-      "matchPackageNames": ["Cake.Sdk", "Cake.Core", "Cake.Common"],
-      "groupName": "Cake"
+      "description": "MinVer in Sdk.props and minver-cli in the MinVer alias stay on the same version; non-major updates stay in the all-minor-patch group",
+      "matchPackageNames": [
+        "MinVer",
+        "minver-cli"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "MinVer"
     }
   ],
   "customManagers": [
@@ -56,7 +69,8 @@
       "description": "minver-cli run by the MinVer alias",
       "managerFilePatterns": ["/^src/NewBitLabs\\.Cake/MinVerAliases\\.cs$/"],
       "matchStrings": ["\"(?<depName>minver-cli)@(?<currentValue>[^\"]+)\""],
-      "datasourceTemplate": "nuget"
+      "datasourceTemplate": "nuget",
+      "versioningTemplate": "semver"
     },
     {
       "customType": "regex",
