@@ -11,8 +11,9 @@ namespace NewBitLabs.Cake;
 public static class PackageAliases
 {
     /// <summary>
-    /// The <c>--package</c> argument, e.g. <c>Sdk</c>, or <see langword="null"/> when not given.
-    /// Throws unless a folder <c>src/*.&lt;package&gt;</c> exists.
+    /// The <c>--package</c> argument in the spelling of its folder <c>src/*.&lt;package&gt;</c>, matched ignoring case
+    /// (e.g. <c>Sdk</c> for <c>--package=sdk</c>), or <see langword="null"/> when not given.
+    /// Throws unless such a folder exists.
     /// When given, sets it as the MSBuild property <c>Package</c> on <paramref name="settings"/>.
     /// </summary>
     /// <remarks>
@@ -36,11 +37,12 @@ public static class PackageAliases
             return null;
         }
 
-        if (context.GetDirectories($"src/*.{package}").Count == 0)
-        {
-            throw new CakeException($"Unknown package `{package}`: expected a folder src/*.{package}");
-        }
+        var folder = context.GetDirectories("src/*")
+            .Select(directory => directory.GetDirectoryName())
+            .FirstOrDefault(name => name.EndsWith($".{package}", StringComparison.OrdinalIgnoreCase))
+            ?? throw new CakeException($"Unknown package `{package}`: expected a folder src/*.{package}");
 
+        package = folder[^package.Length..];
         settings.WithProperty("Package", package);
         return package;
     }

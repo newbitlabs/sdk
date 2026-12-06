@@ -24,7 +24,7 @@ Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix 
 | Alias | Runs |
 |---|---|
 | `MinVer(tagPrefix, autoIncrement, defaultPreReleaseIdentifiers)` | `minver-cli` via `dotnet tool exec`; returns the current version, e.g. `1.2.4-dev.3` |
-| `ApplyPackageArgument(settings)` | Reads `--package`, e.g. `Sdk`, or `null`; fails unless a folder `src/*.<package>` exists; sets it as the MSBuild property `Package` on `settings`. For repos selecting one of several packages |
+| `ApplyPackageArgument(settings)` | Reads `--package` in the spelling of its folder `src/*.<package>`, matched ignoring case (e.g. `Sdk` for `--package=sdk`), or `null`; fails unless such a folder exists; sets it as the MSBuild property `Package` on `settings`. For repos selecting one of several packages |
 | `GetInformationalVersion()` | The build script's `AssemblyInformationalVersionAttribute`, e.g. `1.2.4-dev.3+<commit>` with MinVer |
 | `Npm(workingDirectory, arguments)` | `npm` |
 | `Renovate(repository, platform, dryRun)` | `npx renovate@<version>`, a pinned version |

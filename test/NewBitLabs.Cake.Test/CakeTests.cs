@@ -74,11 +74,14 @@ public partial class CakeTests
 
         var all = Cake(repo, "--target=package");
         var sdk = Cake(repo, "--target=package", "--package=Sdk");
+        var lowercase = Cake(repo, "--target=package", "--package=sdk");
 
         await Assert.That(all).Contains("Package: all");
         await Assert.That(all).Contains("Property: none");
         await Assert.That(sdk).Contains("Package: Sdk");
         await Assert.That(sdk).Contains("Property: Sdk");
+        await Assert.That(lowercase).Contains("Package: Sdk");
+        await Assert.That(lowercase).Contains("Property: Sdk");
         await Assert.That(CakeOrFailure(repo, none, "--target=package", "--package=Cake"))
             .Contains("Unknown package `Cake`: expected a folder src/*.Cake");
     }
