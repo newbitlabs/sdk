@@ -1,0 +1,5 @@
+{
+  "upstream": "https://github.com/newbitlabs/template-dotnet.git",
+  "ref": "main",
+  "base": "3cf9d1deed50dc7d9982270feefa7030dd18fb9c"
+}
