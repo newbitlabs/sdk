@@ -34,7 +34,7 @@ A repo sets its values (authors, URLs, license, description) once in `Directory.
     <RepositoryName>sdk</RepositoryName>
     <RepositoryType>git</RepositoryType>
     <RepositoryLicense>MIT</RepositoryLicense>
-    <RepositoryDescription>MSBuild SDK and Cake helpers shared by New Bit Labs .NET repos<RepositoryDescription>
+    <RepositoryDescription>MSBuild SDK and Cake helpers shared by New Bit Labs .NET repos</RepositoryDescription>
     <RepositoryTags>msbuild;sdk;cake;build</RepositoryTags>
     <Year>2026</Year>
   </PropertyGroup>
