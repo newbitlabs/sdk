@@ -9,12 +9,18 @@ Cake aliases and task helpers for [Cake.Sdk](https://www.nuget.org/packages/Cake
 
 ```csharp
 #:sdk Cake.Sdk
-#:package NewBitLabs.Cake@1.0.0
+#:package NewBitLabs.Cake
 
 AddMinVerTask();
 Task("Script").Does(() => Information("Script version: {0}", GetInformationalVersion()));
 
 RunTarget(Argument<string>("target"));
+```
+
+With central package management (on by default with NewBitLabs.Sdk), a version on `#:package` fails restore with NU1008, set the version in `Directory.Packages.props`:
+
+```xml
+<PackageVersion Include="NewBitLabs.Cake" Version="1.0.0" />
 ```
 
 ## Aliases
