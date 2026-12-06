@@ -1,0 +1,67 @@
+name: Publish
+on:
+  push:
+    tags:
+      - cake-v[0-9]+.[0-9]+.[0-9]+
+      - sdk-v[0-9]+.[0-9]+.[0-9]+
+  # Pre-release from any branch, e.g. to try a change in another repo before release
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish as a pre-release
+        type: choice
+        options:
+          - All
+          - Cake
+          - Sdk
+        default: All
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  # A tag publishes the package of its prefix, a manual run the chosen package, or all of them.
+  # One workflow file, so one nuget.org trusted publishing policy covers every package.
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Tag runs only; a workflow_dispatch run passes
+      - name: Enforce Tag on Main
+        uses: newbitlabs/actions/enforce-tag-on-branch@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+
+      # --package (matched ignoring case): the tag prefix, e.g. cake for cake-v1.2.3, or the chosen package; none for All
+      - name: Package
+        id: package
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "arguments=--package=${GITHUB_REF_NAME%-v*}" >> "$GITHUB_OUTPUT"
+          elif [ "$PACKAGE" != All ]; then
+            echo "arguments=--package=$PACKAGE" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: NuGet Login
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Setup .NET
+        uses: newbitlabs/actions/setup-dotnet@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+
+      # Check-Version (cake.cs) fails a tag run unless the package has the tag's version, and a dispatch run unless it is a pre-release.
+      # Run number in the pre-release identifiers: unique dispatch versions across branches, e.g. 1.2.4-dev.17.5.
+      - name: Cake File
+        uses: newbitlabs/actions/cake-file@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          NUGET_SOURCE: https://api.nuget.org/v3/index.json
+          MinVerDefaultPreReleaseIdentifiers: dev.${{ github.run_number }}
+        with:
+          target: nuget-push
+          arguments: ${{ steps.package.outputs.arguments }}

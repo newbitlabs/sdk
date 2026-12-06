@@ -82,24 +82,14 @@
 .gitignore     export-ignore
 .gitkeep       export-ignore
 
-# Auto detect text files and perform LF normalization
-*          text=auto
-
 *.cs       text diff=csharp
 *.razor    linguist-language=C#
 *.verified.cs text eol=lf working-tree-encoding=UTF-8
 *.cshtml   text diff=html
 *.csx      text diff=csharp
-*.sln      text eol=crlf
-*.csproj   text eol=crlf
 
 # Apply override to all files in the directory
 *.md linguist-detectable
-
-###############################################################################
-# Set default behavior to automatically normalize line endings.
-###############################################################################
-*            text=auto
 
 ###############################################################################
 # Set the merge driver for project and solution files
@@ -154,7 +144,6 @@
 
 # Source files
 # ============
-*.ps1      text eol=crlf
 *.ps1x     text eol=crlf
 *.psm1     text eol=crlf
 *.psd1     text eol=crlf

@@ -30,7 +30,7 @@ dotnet cake.cs --target=pull-request [--package=Cake|Sdk]
 
 ## Release
 
-Each package has its own tag prefix; MinVer versions it from its tags. [publish.yaml](.github/workflows/publish.yaml) has a job per package.
+Each package has its own tag prefix; MinVer versions it from its tags. [publish.yaml](.github/workflows/publish.yaml) publishes the package of the tag's prefix.
 
 | Package | Tag |
 |---|---|

@@ -1,0 +1,73 @@
+name: Pull Request
+permissions:
+  contents: read
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - ready_for_review
+      - review_requested
+jobs:
+  # Path filters on steps, not on the workflow: a skipped workflow leaves the required check pending.
+  pull_request:
+    name: Pull Request
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Changed Paths
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          # A filter per package, named as its --package value; Cake builds with the SDK source (Sdk/)
+          filters: |
+            shared: &shared
+              - global.json
+              - Directory.*.props
+              - Directory.*.targets
+              - '*/Directory.*.props'
+              - '**/dirs.proj'
+              - cake.cs
+              - cake.proj
+              - test/Fixtures.targets
+              - test/Shared/**
+              - .github/workflows/pull_request.yaml
+            Cake:
+              - *shared
+              - src/NewBitLabs.Cake/**
+              - src/NewBitLabs.Sdk/Sdk/**
+              - test/NewBitLabs.Cake.Test/**
+            Sdk:
+              - *shared
+              - src/NewBitLabs.Sdk/**
+              - test/NewBitLabs.Sdk.Test/**
+
+      # --package for a single changed package; none (all packages) when shared files or several packages changed
+      - name: Package
+        id: package
+        if: steps.filter.outputs.changes != '[]'
+        env:
+          CHANGES: ${{ steps.filter.outputs.changes }}
+        run: echo "arguments=$(jq -r 'if length == 1 then "--package=\(.[0])" else "" end' <<< "$CHANGES")" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        if: steps.filter.outputs.changes != '[]'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        if: steps.filter.outputs.changes != '[]'
+        uses: newbitlabs/actions/setup-dotnet@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+
+      - name: Cake File
+        if: steps.filter.outputs.changes != '[]'
+        uses: newbitlabs/actions/cake-file@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+        with:
+          target: pull-request
+          arguments: ${{ steps.package.outputs.arguments }}
