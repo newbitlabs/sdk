@@ -1,0 +1,10 @@
+﻿{
+  Traversal: {
+    TargetFramework: net11.0,
+    TargetFrameworks: 
+  },
+  Multi: {
+    TargetFramework: ,
+    TargetFrameworks: net11.0
+  }
+}

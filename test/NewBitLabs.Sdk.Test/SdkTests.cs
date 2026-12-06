@@ -98,17 +98,18 @@ public class SdkTests
         await Verify(repo.Properties("src/Lib", environment, "ContinuousIntegrationBuild", "PublishRepositoryUrl"));
     }
 
-    /// <summary>Traversal projects get no package references: TUnit on a <c>dirs.proj</c> fails restore with NU1202 (net45).</summary>
+    /// <summary>
+    /// Traversal projects target <c>net$(NETCoreAppMaximumVersion)</c> instead of the Traversal SDK's <c>net45</c>.
+    /// A <c>TargetFrameworks</c> project is left alone.
+    /// </summary>
     [Test]
-    public async Task TraversalHasNoPackages()
+    public async Task TraversalTargetFramework()
     {
         using var repo = Fixture.Create("Repo");
-        repo.Dotnet("restore", "test/dirs.proj");
         await Verify(new
         {
-            Src = repo.Items("src/dirs.proj", "PackageReference", "GlobalPackageReference"),
-            Test = repo.Items("test/dirs.proj", "PackageReference", "GlobalPackageReference"),
-            Lib = repo.Items("src/Lib", "PackageReference", "GlobalPackageReference"),
+            Traversal = repo.Properties("src/dirs.proj", NoCi, "TargetFramework", "TargetFrameworks"),
+            Multi = repo.Properties("src/Multi", NoCi, "TargetFramework", "TargetFrameworks"),
         });
     }
 

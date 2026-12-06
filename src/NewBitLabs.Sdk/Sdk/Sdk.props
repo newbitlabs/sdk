@@ -71,8 +71,16 @@
     <RepositoryBranch Condition="'$(RepositoryBranch)' == '' and '$(GITHUB_REF)' != ''">$(GITHUB_REF)</RepositoryBranch>
   </PropertyGroup>
 
-  <!-- Global packages; none for Traversal projects (dirs.proj, cake.proj) -->
-  <ItemGroup Condition="'$(UsingMicrosoftTraversalSdk)' != 'true'">
+  <!--
+    Traversal projects: the newest .NET of the SDK instead of the Traversal SDK's net45 default, so inherited package references restore.
+    Upstream proposal: https://github.com/microsoft/MSBuildSdks/pull/610.
+  -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(UsingMicrosoftTraversalSdk)' == 'true' and '$(TargetFramework)' == '' and '$(NETCoreAppMaximumVersion)' != ''">net$(NETCoreAppMaximumVersion)</TargetFramework>
+  </PropertyGroup>
+
+  <!-- Global packages -->
+  <ItemGroup>
     <GlobalPackageReference Include="MinVer" Version="8.0.0" />
   </ItemGroup>
 </Project>

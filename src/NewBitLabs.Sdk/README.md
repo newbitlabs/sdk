@@ -10,6 +10,7 @@ A repo sets its values (authors, URLs, license, description) once in `Directory.
 - all output under `artifacts/`, packages under `packages/`;
 - central package management, with MinVer versioning from git tags;
 - symbol packages, Source Link and reproducible CI builds;
+- Traversal projects on the newest .NET of the SDK instead of `net45`;
 - package metadata for packable projects: license, project and release URLs, copyright, description, tags, and the root `README.md` and `Icon.png` when present.
 
 ## Usage
@@ -61,13 +62,20 @@ Defaults, each applied only when the property is empty.
 | Area | Values |
 |---|---|
 | Common | `LangVersion=latest`, `Nullable=enable`, `ImplicitUsings=true`, `Configuration=Debug`, shared `NoWarn` and `WarningsAsErrors` |
-| Versioning | `MinVerTagPrefix=v`, `MinVerDefaultPreReleaseIdentifiers=dev`; `MinVer` as `GlobalPackageReference` (not on Traversal projects) |
+| Versioning | `MinVerTagPrefix=v`, `MinVerDefaultPreReleaseIdentifiers=dev`; `MinVer` as `GlobalPackageReference` |
 | Output | `UseArtifactsOutput`, `ArtifactsPath=<root>/artifacts/<project path>`, `PackageOutputPath=<root>/packages` |
 | Packages | `IsPackable=false`, `ManagePackageVersionsCentrally=true` |
 | Symbols | `DebugType=portable`, `IncludeSymbols`, `SymbolPackageFormat=snupkg`, `EmbedUntrackedSources` |
 | Reproducible builds | `PublishRepositoryUrl=true`; `ContinuousIntegrationBuild=true` when `CI`, `GITHUB_ACTIONS` or `TF_BUILD` is `true`; `RepositoryBranch` from `GITHUB_REF` |
+| Traversal | `TargetFramework=net$(NETCoreAppMaximumVersion)` on Traversal projects; see [Traversal projects](#traversal-projects) |
 
 `<root>` is `NblRepositoryRoot`: the folder of the nearest `global.json`.
+
+## Traversal projects
+
+The Traversal SDK defaults `TargetFramework` to `net45`. A `dirs.proj` then fails restore with NU1202 for package references it inherits from a `Directory.Build.props`, such as TUnit, and gets pre-.NET 8 defaults, such as Debug for `dotnet publish` ([microsoft/MSBuildSdks#602](https://github.com/microsoft/MSBuildSdks/issues/602)).
+
+`Sdk.props` sets `TargetFramework` of Traversal projects to the newest .NET of the SDK, `net$(NETCoreAppMaximumVersion)`, as proposed upstream in [microsoft/MSBuildSdks#610](https://github.com/microsoft/MSBuildSdks/pull/610). A `TargetFramework` set in the Traversal project wins.
 
 ## NewBitLabs.Sdk.targets
 
