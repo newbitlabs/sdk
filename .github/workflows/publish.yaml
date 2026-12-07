@@ -15,6 +15,10 @@ on:
           - Cake
           - Sdk
         default: All
+      prerelease:
+        description: Pre-release identifiers, e.g. preview; the run number and commit height follow, e.g. 1.2.4-preview.17.5
+        type: string
+        default: dev
 permissions:
   id-token: write
   contents: read
@@ -55,13 +59,14 @@ jobs:
         uses: newbitlabs/actions/setup-dotnet@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
 
       # Check-Version (cake.cs) fails a tag run unless the package has the tag's version, and a dispatch run unless it is a pre-release.
-      # Run number in the pre-release identifiers: unique dispatch versions across branches, e.g. 1.2.4-dev.17.5.
+      # PreRelease (ApplyPreReleaseArgument in cake.cs): the chosen identifiers (dev on tag runs, where MinVer ignores them) and the run number,
+      # for unique dispatch versions across branches, e.g. 1.2.4-dev.17.5.
       - name: Cake File
         uses: newbitlabs/actions/cake-file@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
           NUGET_SOURCE: https://api.nuget.org/v3/index.json
-          MinVerDefaultPreReleaseIdentifiers: dev.${{ github.run_number }}
+          PreRelease: ${{ inputs.prerelease || 'dev' }}.${{ github.run_number }}
         with:
           target: nuget-push
           arguments: ${{ steps.package.outputs.arguments }}

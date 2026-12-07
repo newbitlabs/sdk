@@ -5,4 +5,9 @@
   </PropertyGroup>
 
   <Import Project="../Fixtures.targets" />
+
+  <!-- Alias helpers without Cake dependencies, unit tested here; the aliases themselves run in fixture repos -->
+  <ItemGroup>
+    <Compile Include="../../src/NewBitLabs.Cake/PreRelease.cs" Link="Source/PreRelease.cs" />
+  </ItemGroup>
 </Project>

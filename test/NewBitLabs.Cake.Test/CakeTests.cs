@@ -86,6 +86,38 @@ public partial class CakeTests
             .Contains("Unknown package `Cake`: expected a folder src/*.Cake");
     }
 
+    /// <summary>
+    /// <c>ApplyPreReleaseArgument</c> and the <c>MinVerDefaultPreReleaseIdentifiers</c> property it sets: none, the argument,
+    /// <c>PRERELEASE</c>, <c>MinVerDefaultPreReleaseIdentifiers</c> alone, both agreeing or not, an invalid value.
+    /// Environment variable names in other casings: they match ignoring case on every OS, as MSBuild property names do.
+    /// </summary>
+    [Test]
+    public async Task ApplyPreReleaseArgument()
+    {
+        using var repo = Fixture.Create("Repo");
+        var none = new Dictionary<string, string>();
+        var environment = new Dictionary<string, string> { ["PreRelease"] = "rc.1" };
+        var minVer = new Dictionary<string, string> { ["minverdefaultprereleaseidentifiers"] = "Dev.17" };
+
+        var unset = Cake(repo, "--target=prerelease");
+        var argument = Cake(repo, "--target=prerelease", "--prerelease=Preview.1");
+        var fromEnvironment = Cake(repo, environment, "--target=prerelease");
+        var fromMinVer = Cake(repo, minVer, "--target=prerelease");
+        var agreeing = Cake(repo, minVer, "--target=prerelease", "--prerelease=dev.17");
+
+        await Assert.That(unset).Contains("PreRelease: none");
+        await Assert.That(unset).Contains("Property: none");
+        await Assert.That(argument).Contains("PreRelease: preview.1");
+        await Assert.That(argument).Contains("Property: preview.1");
+        await Assert.That(fromEnvironment).Contains("Property: rc.1");
+        await Assert.That(fromMinVer).Contains("Property: dev.17");
+        await Assert.That(agreeing).Contains("Property: dev.17");
+        await Assert.That(CakeOrFailure(repo, minVer, "--target=prerelease", "--prerelease=preview.17"))
+            .Contains("Pre-release `preview.17` from --prerelease differs from `dev.17` in MinVerDefaultPreReleaseIdentifiers");
+        await Assert.That(CakeOrFailure(repo, none, "--target=prerelease", "--prerelease=dev_1"))
+            .Contains("Invalid pre-release `dev_1` from --prerelease: expected SemVer pre-release identifiers");
+    }
+
     /// <summary><c>Nuget-Push</c> skips, failing the run, without source, API key or packages.</summary>
     [Test]
     public async Task NugetPushTaskSkips()

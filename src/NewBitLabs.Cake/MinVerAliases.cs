@@ -1,4 +1,6 @@
+using Cake.Common;
 using Cake.Common.Tools.DotNet;
+using Cake.Common.Tools.DotNet.MSBuild;
 using Cake.Core;
 using Cake.Core.Annotations;
 using Cake.Core.IO;
@@ -33,5 +35,63 @@ public static class MinVerAliases
 
         return output.LastOrDefault()?.Trim()
             ?? throw new CakeException("minver-cli printed no version");
+    }
+
+    /// <summary>
+    /// Pre-release identifiers from <c>--prerelease</c>, else the environment variable <c>PRERELEASE</c>, else the environment variable
+    /// <c>MinVerDefaultPreReleaseIdentifiers</c> (the same setting, as MSBuild reads it); lowercased; <see langword="null"/> when none is given.
+    /// Environment variable names match ignoring case on every OS, as MSBuild property names do.
+    /// Throws unless the value is SemVer 2.0 pre-release identifiers (e.g. <c>preview</c>, <c>rc.1</c>),
+    /// when <c>MinVerDefaultPreReleaseIdentifiers</c> differs from the value given,
+    /// or when variables whose names differ only in case have different values.
+    /// When given, sets it as the MSBuild property <c>MinVerDefaultPreReleaseIdentifiers</c> on <paramref name="settings"/>;
+    /// MinVer appends the commit height, e.g. <c>1.2.4-preview.5</c>.
+    /// </summary>
+    /// <remarks>
+    /// Example: a publish workflow passes <c>PRERELEASE=preview.17</c> (17: the run number) for <c>1.2.4-preview.17.5</c>:
+    /// <code>
+    /// var settings = new DotNetMSBuildSettings();
+    /// var preRelease = ApplyPreReleaseArgument(settings);
+    /// </code>
+    /// </remarks>
+    [CakeMethodAlias]
+    public static string? ApplyPreReleaseArgument(this ICakeContext context, DotNetMSBuildSettings settings)
+    {
+        var (value, source) = context.Argument<string?>("prerelease", null) is { Length: > 0 } argument
+            ? (argument, "--prerelease")
+            : (Variable("PRERELEASE"), "PRERELEASE");
+        var preRelease = Normalize(value, source);
+        var minVer = Normalize(Variable("MinVerDefaultPreReleaseIdentifiers"), "MinVerDefaultPreReleaseIdentifiers");
+
+        if (preRelease is not null && minVer is not null && preRelease != minVer)
+        {
+            throw new CakeException($"Pre-release `{preRelease}` from {source} differs from `{minVer}` in MinVerDefaultPreReleaseIdentifiers");
+        }
+
+        preRelease ??= minVer;
+        if (preRelease is not null)
+        {
+            settings.WithProperty("MinVerDefaultPreReleaseIdentifiers", preRelease);
+        }
+
+        return preRelease;
+
+        string? Variable(string name) =>
+            context.EnvironmentVariables()
+                .Where(variable => string.Equals(variable.Key, name, StringComparison.OrdinalIgnoreCase))
+                .Select(variable => variable.Value)
+                .Distinct()
+                .ToList() switch
+            {
+                [] => null,
+                [var single] => single,
+                var values => throw new CakeException($"Environment variables named {name} ignoring case have different values: {string.Join(", ", values)}"),
+            };
+
+        static string? Normalize(string? value, string source) =>
+            string.IsNullOrEmpty(value)
+                ? null
+                : PreRelease.Normalize(value)
+                    ?? throw new CakeException($"Invalid pre-release `{value}` from {source}: expected SemVer pre-release identifiers, e.g. preview or rc.1");
     }
 }

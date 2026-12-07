@@ -196,10 +196,11 @@ public sealed partial class Fixture : IDisposable
             start.ArgumentList.Add(argument);
         }
 
-        // Child builds must not see the outer build (MSBuild*, MinVer* such as the publish workflow's pre-release identifiers), a CI host or push credentials.
+        // Child builds must not see the outer build (MSBuild*, MinVer*, PreRelease such as the publish workflow's pre-release identifiers), a CI host or push credentials.
         foreach (var key in start.Environment.Keys.ToArray())
         {
             if (key.StartsWith("MSBuild", StringComparison.OrdinalIgnoreCase) || key.StartsWith("MinVer", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(key, "PreRelease", StringComparison.OrdinalIgnoreCase)
                 || key.StartsWith("GITHUB_", StringComparison.Ordinal) || key is "CI" or "TF_BUILD" or "NUGET_SOURCE" or "NUGET_API_KEY")
             {
                 start.Environment.Remove(key);

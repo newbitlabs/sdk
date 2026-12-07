@@ -23,4 +23,11 @@ Task("Package").Does(() =>
     Information("Property: {0}", settings.Properties.TryGetValue("Package", out var values) ? string.Join(";", values) : "none");
 });
 
+Task("PreRelease").Does(() =>
+{
+    var settings = new DotNetMSBuildSettings();
+    Information("PreRelease: {0}", ApplyPreReleaseArgument(settings) ?? "none");
+    Information("Property: {0}", settings.Properties.TryGetValue("MinVerDefaultPreReleaseIdentifiers", out var values) ? string.Join(";", values) : "none");
+});
+
 RunTarget(target);

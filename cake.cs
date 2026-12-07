@@ -11,6 +11,7 @@ var buildSettings = new DotNetMSBuildSettings().SetConfiguration("Release");
 
 var target = Argument<string>("target");
 var package = ApplyPackageArgument(buildSettings);
+ApplyPreReleaseArgument(buildSettings);
 
 Information("Version: v{0}", GetInformationalVersion());
 
