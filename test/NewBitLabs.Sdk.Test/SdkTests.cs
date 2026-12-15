@@ -99,6 +99,48 @@ public sealed class SdkTests
         await Verify(repo.Properties("src/Lib", environment, "ContinuousIntegrationBuild", "PublishRepositoryUrl"));
     }
 
+    /// <summary><c>ContinuousIntegrationBuild</c> on build servers detected by variables other than <c>CI</c>, and not on a lone <c>BUILD_ID</c>.</summary>
+    [Test]
+    public async Task ContinuousIntegrationBuildOnOtherServers()
+    {
+        using var repo = Fixture.Create("Repo");
+        (Dictionary<string, string> Environment, string Expected)[] cases =
+        [
+            (new() { ["TF_BUILD"] = "True" }, "true"),
+            (new() { ["TEAMCITY_VERSION"] = "2025.1" }, "true"),
+            (new() { ["BUILD_ID"] = "17", ["BUILD_URL"] = "https://jenkins/job/17" }, "true"),
+            (new() { ["CODEBUILD_BUILD_ID"] = "17", ["AWS_REGION"] = "eu-west-1" }, "true"),
+            (new() { ["BUILD_ID"] = "17" }, ""),
+        ];
+
+        foreach (var (environment, expected) in cases)
+        {
+            await Assert.That(repo.Properties("src/Lib", environment, "ContinuousIntegrationBuild")["ContinuousIntegrationBuild"]).IsEqualTo(expected);
+        }
+    }
+
+    /// <summary><c>RepositoryBranch</c> from each build server's variables, a pull request as <c>pr&lt;number&gt;</c>; the environment variable <c>RepositoryBranch</c> wins.</summary>
+    [Test]
+    public async Task RepositoryBranch()
+    {
+        using var repo = Fixture.Create("Repo");
+        (Dictionary<string, string> Environment, string Expected)[] cases =
+        [
+            ([], ""),
+            (new() { ["GITHUB_REF"] = "refs/heads/main" }, "refs/heads/main"),
+            (new() { ["BUILD_SOURCEBRANCH"] = "refs/tags/v1.2.3" }, "refs/tags/v1.2.3"),
+            (new() { ["CI_COMMIT_TAG"] = "v1.2.3" }, "v1.2.3"),
+            (new() { ["CI_MERGE_REQUEST_IID"] = "5" }, "pr5"),
+            (new() { ["APPVEYOR_PULL_REQUEST_NUMBER"] = "7", ["APPVEYOR_REPO_BRANCH"] = "main" }, "pr7"),
+            (new() { ["RepositoryBranch"] = "release", ["GITHUB_REF"] = "refs/heads/main" }, "release"),
+        ];
+
+        foreach (var (environment, expected) in cases)
+        {
+            await Assert.That(repo.Properties("src/Lib", environment, "RepositoryBranch")["RepositoryBranch"]).IsEqualTo(expected);
+        }
+    }
+
     /// <summary>
     /// Errors: a switch expression missing a named enum value (CS8509), a nullable warning (CS8603), a task not awaited (CS4014),
     /// a class not sealed, static, abstract or marked unsealed (SEAL0001).

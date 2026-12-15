@@ -73,7 +73,7 @@ Defaults, each applied only when the property is empty.
 | Packages | `IsPackable=false`, `ManagePackageVersionsCentrally=true` |
 | Apps | `IsDeployable=false`; see [Deployable projects](#deployable-projects) |
 | Symbols | `DebugType=portable`, `IncludeSymbols`, `SymbolPackageFormat=snupkg`, `EmbedUntrackedSources` |
-| Reproducible builds | `PublishRepositoryUrl=true`; `ContinuousIntegrationBuild=true` when `CI`, `GITHUB_ACTIONS` or `TF_BUILD` is `true`; `RepositoryBranch` from `GITHUB_REF` |
+| Reproducible builds | `PublishRepositoryUrl=true`; `ContinuousIntegrationBuild=true` and `RepositoryBranch` (e.g. `refs/heads/main`, `v1.2.3`, `pr5`) from the build server's variables, as DotNet.ReproducibleBuilds does: GitHub Actions, Azure Pipelines, GitLab CI, AppVeyor, TeamCity, Travis CI, CircleCI, Buddy, and `CI=true` for detection. Any other server: set the environment variable `RepositoryBranch` |
 | Traversal | `TargetFramework=net$(NETCoreAppMaximumVersion)` on Traversal projects, inherited `PackageReference` items removed; see [Traversal projects](#traversal-projects) |
 
 `<root>` is `NblRepositoryRoot`: the folder of the nearest `global.json`.
