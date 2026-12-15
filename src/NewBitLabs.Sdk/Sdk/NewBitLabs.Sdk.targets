@@ -3,17 +3,29 @@
     Imported by Sdk.props through CustomAfterDirectoryBuildTargets, after Directory.Build.targets,
     and in the outer build of a TargetFrameworks project through CustomAfterMicrosoftCommonCrossTargetingTargets, before it.
     Not Sdk.targets: <Project Sdk="NewBitLabs.Sdk"> imports that at the end of Directory.Build.props, before the project body.
-    Loaded after the project body: derives package values from repo values. A value set by the project is kept.
+    Loaded after the project body: derives package and app values from repo values. A value set by the project is kept.
   -->
 
   <PropertyGroup>
     <RepositoryUrl Condition="'$(RepositoryUrl)' == '' and '$(OrganizationUrl)' != '' and '$(RepositoryName)' != ''">$(OrganizationUrl)/$(RepositoryName)</RepositoryUrl>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+  <!--
+    Packable and deployable projects. Copyright: assembly attribute and file version resource.
+    PackageProjectUrl, PackageLicenseExpression: also the container labels image.url, image.documentation and image.licenses.
+  -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true' or '$(IsDeployable)' == 'true'">
     <PackageProjectUrl Condition="'$(PackageProjectUrl)' == ''">$(RepositoryUrl)</PackageProjectUrl>
     <Copyright Condition="'$(Copyright)' == '' and '$(Year)' != ''">Copyright (c) $(Year) $(Authors)</Copyright>
     <PackageLicenseExpression Condition="'$(PackageLicenseExpression)' == '' and '$(PackageLicenseFile)' == ''">$(RepositoryLicense)</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <!-- Deployable projects. Description: assembly attribute, file version resource and container label image.description -->
+  <PropertyGroup Condition="'$(IsDeployable)' == 'true'">
+    <Description Condition="'$(Description)' == ''">$(RepositoryDescription)</Description>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
     <PackageDescription Condition="'$(PackageDescription)' == ''">$(Description)</PackageDescription>
     <PackageDescription Condition="'$(PackageDescription)' == ''">$(RepositoryDescription)</PackageDescription>
     <PackageTags Condition="'$(PackageTags)' == ''">$(RepositoryTags)</PackageTags>

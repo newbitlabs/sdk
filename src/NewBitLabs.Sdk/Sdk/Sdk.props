@@ -65,6 +65,11 @@
     <ManagePackageVersionsCentrally Condition="'$(ManagePackageVersionsCentrally)' == ''">true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
+  <!-- Deployed app (exe, container image): opt in per project -->
+  <PropertyGroup>
+    <IsDeployable Condition="'$(IsDeployable)' == ''">false</IsDeployable>
+  </PropertyGroup>
+
   <!-- Debug and symbols -->
   <PropertyGroup>
     <DebugType Condition="'$(DebugType)' == ''">portable</DebugType>

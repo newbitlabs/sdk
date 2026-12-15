@@ -33,15 +33,16 @@ public sealed class SdkTests
         });
     }
 
-    /// <summary>Defaults from <c>Sdk.props</c> and values from <c>NewBitLabs.Sdk.Before.targets</c> and <c>NewBitLabs.Sdk.targets</c>, for a packable and a non-packable project.</summary>
+    /// <summary>Defaults from <c>Sdk.props</c> and values from <c>NewBitLabs.Sdk.Before.targets</c> and <c>NewBitLabs.Sdk.targets</c>, for a packable, a non-packable and a deployable project.</summary>
     [Test]
     [Arguments("Lib")]
     [Arguments("Internal")]
+    [Arguments("App")]
     public async Task Properties(string project)
     {
         using var repo = Fixture.Create("Repo");
         await Verify(repo.Properties($"src/{project}", NoCi,
-            "LangVersion", "Nullable", "ImplicitUsings", "IsPackable", "ManagePackageVersionsCentrally",
+            "LangVersion", "Nullable", "ImplicitUsings", "IsPackable", "IsDeployable", "Description", "ManagePackageVersionsCentrally",
             "UseArtifactsOutput", "ArtifactsPath", "PackageOutputPath", "NblRepositoryRoot",
             "MinVerTagPrefix", "MinVerDefaultPreReleaseIdentifiers",
             "DebugType", "IncludeSymbols", "SymbolPackageFormat", "EmbedUntrackedSources", "PublishRepositoryUrl", "GenerateDocumentationFile",
