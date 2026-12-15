@@ -4,7 +4,7 @@ public class SdkTests
 {
     static readonly Dictionary<string, string> NoCi = [];
 
-    /// <summary>The SDK package: <c>Sdk/Sdk.props</c>, <c>Sdk/Sdk.targets</c>, <c>Sdk/NewBitLabs.Sdk.Before.targets</c> and <c>Sdk/NewBitLabs.Sdk.targets</c>, its README, no assembly, no dependencies.</summary>
+    /// <summary>The SDK package: <c>Sdk/Sdk.props</c>, <c>Sdk/Sdk.targets</c>, <c>Sdk/NewBitLabs.Sdk.Before.targets</c>, <c>Sdk/NewBitLabs.Sdk.Aot.globalconfig</c>, <c>Sdk/NewBitLabs.Sdk.Traversal.props</c> and <c>Sdk/NewBitLabs.Sdk.targets</c>, its README, no assembly, no dependencies.</summary>
     [Test]
     public async Task Package() => await Verify(Fixture.FeedPackage("NewBitLabs.Sdk"));
 
@@ -146,6 +146,82 @@ public class SdkTests
         await Assert.That(output).Contains("error CS8509");
         await Assert.That(output).Contains("error CS8603");
         await Assert.That(output).Contains("error CS4014");
+
+    /// <summary>
+    /// Trim (IL2026), AOT (IL3050) and single-file (IL3000) analyzer warnings are errors in an <c>IsAotCompatible</c> project; a suppressed one still builds.
+    /// ILLink and ILC treat their warnings as errors when publishing.
+    /// </summary>
+    [Test]
+    public async Task AotErrors()
+    {
+        using var repo = Fixture.Create("Repo");
+        var project = repo.Resolve("src/Lib/Lib.csproj");
+        File.WriteAllText(project, File.ReadAllText(project).Replace("<IsPackable>true</IsPackable>", "<IsPackable>true</IsPackable>\n    <IsAotCompatible>true</IsAotCompatible>"));
+        File.WriteAllText(repo.Resolve("src/Lib/Suppressed.cs"), """
+            using System.Diagnostics.CodeAnalysis;
+
+            namespace Lib;
+
+            public static class Suppressed
+            {
+                [UnconditionalSuppressMessage("SingleFile", "IL3000", Justification = "Test")]
+                public static string Location() => typeof(Suppressed).Assembly.Location;
+            }
+            """);
+        repo.Dotnet("build", "src/Lib");
+
+        File.WriteAllText(repo.Resolve("src/Lib/Unsafe.cs"), """
+            using System.Diagnostics.CodeAnalysis;
+
+            namespace Lib;
+
+            public static class Unsafe
+            {
+                public static void Trimming() => Reflect();
+                public static Type Aot(Type type) => typeof(List<>).MakeGenericType(type);
+                public static string SingleFile() => typeof(Unsafe).Assembly.Location;
+
+                [RequiresUnreferencedCode("Test")]
+                static void Reflect() { }
+            }
+            """);
+        string output;
+        try
+        {
+            output = repo.Dotnet("build", "src/Lib");
+        }
+        catch (InvalidOperationException exception)
+        {
+            output = exception.Message;
+        }
+
+        await Assert.That(output).Contains("error IL2026");
+        await Assert.That(output).Contains("error IL3050");
+        await Assert.That(output).Contains("error IL3000");
+        await Assert.That(repo.Properties("src/Lib", NoCi, "ILLinkTreatWarningsAsErrors", "IlcTreatWarningsAsErrors"))
+            .IsEquivalentTo(new SortedDictionary<string, string> { ["ILLinkTreatWarningsAsErrors"] = "true", ["IlcTreatWarningsAsErrors"] = "true" });
+    }
+
+    /// <summary><c>NblAotWarningsAsErrors=false</c> in the project body: an AOT warning (IL3050) stays a warning, and ILLink and ILC keep their defaults.</summary>
+    [Test]
+    public async Task AotErrorsOff()
+    {
+        using var repo = Fixture.Create("Repo");
+        var project = repo.Resolve("src/Lib/Lib.csproj");
+        File.WriteAllText(project, File.ReadAllText(project).Replace("<IsPackable>true</IsPackable>", "<IsPackable>true</IsPackable>\n    <IsAotCompatible>true</IsAotCompatible>\n    <NblAotWarningsAsErrors>false</NblAotWarningsAsErrors>"));
+        File.WriteAllText(repo.Resolve("src/Lib/Unsafe.cs"), """
+            namespace Lib;
+
+            public static class Unsafe
+            {
+                public static Type Aot(Type type) => typeof(List<>).MakeGenericType(type);
+            }
+            """);
+
+        var output = repo.Dotnet("build", "src/Lib");
+        await Assert.That(output).Contains("warning IL3050");
+        await Assert.That(repo.Properties("src/Lib", NoCi, "ILLinkTreatWarningsAsErrors", "IlcTreatWarningsAsErrors"))
+            .IsEquivalentTo(new SortedDictionary<string, string> { ["ILLinkTreatWarningsAsErrors"] = "", ["IlcTreatWarningsAsErrors"] = "" });
     }
 
     /// <summary>

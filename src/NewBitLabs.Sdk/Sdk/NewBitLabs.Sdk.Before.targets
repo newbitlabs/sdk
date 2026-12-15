@@ -8,4 +8,21 @@
   <PropertyGroup Condition="'$(IsPackable)' == 'true'">
     <GenerateDocumentationFile Condition="'$(GenerateDocumentationFile)' == ''">true</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <!--
+    Trim, AOT and single-file warnings are errors unless NblAotWarningsAsErrors is false: the analyzers (IsAotCompatible, IsTrimmable,
+    PublishAot, PublishTrimmed) by category, through NewBitLabs.Sdk.Aot.globalconfig, and ILLink and ILC when publishing
+  -->
+  <PropertyGroup>
+    <NblAotWarningsAsErrors Condition="'$(NblAotWarningsAsErrors)' == ''">true</NblAotWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(NblAotWarningsAsErrors)' == 'true'">
+    <ILLinkTreatWarningsAsErrors Condition="'$(ILLinkTreatWarningsAsErrors)' == ''">true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors Condition="'$(IlcTreatWarningsAsErrors)' == ''">true</IlcTreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(NblAotWarningsAsErrors)' == 'true'">
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)NewBitLabs.Sdk.Aot.globalconfig" />
+  </ItemGroup>
 </Project>

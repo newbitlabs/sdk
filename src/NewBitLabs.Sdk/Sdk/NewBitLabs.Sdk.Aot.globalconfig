@@ -1,0 +1,5 @@
+# Trim, AOT and single-file analyzer warnings (IL2xxx, IL3xxx, IL4xxx) are errors. Added by NewBitLabs.Sdk.Before.targets.
+is_global = true
+dotnet_analyzer_diagnostic.category-Trimming.severity = error
+dotnet_analyzer_diagnostic.category-AOT.severity = error
+dotnet_analyzer_diagnostic.category-SingleFile.severity = error
