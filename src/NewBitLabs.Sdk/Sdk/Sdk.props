@@ -93,6 +93,15 @@
     <TargetFramework Condition="'$(UsingMicrosoftTraversalSdk)' == 'true' and '$(TargetFramework)' == '' and '$(NETCoreAppMaximumVersion)' != ''">net$(NETCoreAppMaximumVersion)</TargetFramework>
   </PropertyGroup>
 
+  <!--
+    NewBitLabs.Sdk.Traversal.props: imported by Traversal projects after every Directory.Build.props, before the project body.
+    The Traversal SDK imports one CustomAfterTraversalProps file, not a list: a value set before this import is imported from there.
+  -->
+  <PropertyGroup>
+    <_NblCustomAfterTraversalProps>$(CustomAfterTraversalProps)</_NblCustomAfterTraversalProps>
+    <CustomAfterTraversalProps>$(MSBuildThisFileDirectory)NewBitLabs.Sdk.Traversal.props</CustomAfterTraversalProps>
+  </PropertyGroup>
+
   <!-- Analyzers: Sealant on unless NblUseSealant is false; items are evaluated after all properties, so the project body can set it -->
   <PropertyGroup>
     <NblUseSealant Condition="'$(NblUseSealant)' == ''">true</NblUseSealant>

@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Imported by Sdk.props through CustomAfterTraversalProps, in Traversal projects only: after every Directory.Build.props, before the project body.
+    PackageReference items here are inherited from a Directory.Build.props, such as TUnit in test/; a Traversal project builds other projects.
+    Kept: items in the project body and GlobalPackageReference items, which NuGet.targets adds later.
+  -->
+  <ItemGroup>
+    <PackageReference Remove="@(PackageReference)" />
+  </ItemGroup>
+
+  <Import Project="$(_NblCustomAfterTraversalProps)" Condition="'$(_NblCustomAfterTraversalProps)' != '' and Exists('$(_NblCustomAfterTraversalProps)')" />
+</Project>
