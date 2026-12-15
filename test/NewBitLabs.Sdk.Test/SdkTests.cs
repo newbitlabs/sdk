@@ -1,6 +1,6 @@
 namespace NewBitLabs.Sdk.Test;
 
-public class SdkTests
+public sealed class SdkTests
 {
     static readonly Dictionary<string, string> NoCi = [];
 
@@ -99,7 +99,8 @@ public class SdkTests
     }
 
     /// <summary>
-    /// Errors: a switch expression missing a named enum value (CS8509), a nullable warning (CS8603), a task not awaited (CS4014).
+    /// Errors: a switch expression missing a named enum value (CS8509), a nullable warning (CS8603), a task not awaited (CS4014),
+    /// a class not sealed, static, abstract or marked unsealed (SEAL0001).
     /// Allowed: a discard arm, a discarded task, and a switch handling every named enum value without a discard arm, which warns (CS8524).
     /// </summary>
     [Test]
@@ -132,6 +133,8 @@ public class SdkTests
                 public static async Task NotAwaited() { Work(); await Task.Yield(); }
                 static async Task Work() => await Task.Yield();
             }
+
+            public class Open;
             """);
         string output;
         try
@@ -146,6 +149,21 @@ public class SdkTests
         await Assert.That(output).Contains("error CS8509");
         await Assert.That(output).Contains("error CS8603");
         await Assert.That(output).Contains("error CS4014");
+        await Assert.That(output).Contains("error SEAL0001");
+    }
+
+    /// <summary><c>NblUseSealant=false</c> in the project body removes Sealant: an open class builds without SEAL0001.</summary>
+    [Test]
+    public async Task SealantOff()
+    {
+        using var repo = Fixture.Create("Repo");
+        var project = repo.Resolve("src/Lib/Lib.csproj");
+        File.WriteAllText(project, File.ReadAllText(project).Replace("<IsPackable>true</IsPackable>", "<IsPackable>true</IsPackable>\n    <NblUseSealant>false</NblUseSealant>"));
+        File.WriteAllText(repo.Resolve("src/Lib/Open.cs"), "namespace Lib;\n\npublic class Open;\n");
+
+        var output = repo.Dotnet("build", "src/Lib");
+        await Assert.That(output).DoesNotContain("SEAL0001");
+    }
 
     /// <summary>
     /// Trim (IL2026), AOT (IL3050) and single-file (IL3000) analyzer warnings are errors in an <c>IsAotCompatible</c> project; a suppressed one still builds.
@@ -237,6 +255,19 @@ public class SdkTests
             Traversal = repo.Properties("src/dirs.proj", NoCi, "TargetFramework", "TargetFrameworks"),
             Multi = repo.Properties("src/Multi", NoCi, "TargetFramework", "TargetFrameworks"),
         });
+    }
+
+    /// <summary>
+    /// Traversal projects drop the <c>PackageReference</c> items inherited from <c>test/Directory.Build.props</c> (TUnit) and keep
+    /// their own (Newtonsoft.Json in <c>test/dirs.proj</c>) and the SDK's <c>GlobalPackageReference</c> items; the test project keeps TUnit.
+    /// </summary>
+    [Test]
+    public async Task TraversalPackageReferences()
+    {
+        using var repo = Fixture.Create("Repo");
+        var traversal = repo.Items("test/dirs.proj", "PackageReference", "GlobalPackageReference");
+        await Assert.That(traversal["PackageReference"]).IsEquivalentTo(traversal["GlobalPackageReference"].Append("Newtonsoft.Json").Order().ToArray());
+        await Assert.That(repo.Items("test/Lib.Test", "PackageReference")["PackageReference"]).Contains("TUnit");
     }
 
     /// <summary>
