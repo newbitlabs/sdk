@@ -7,12 +7,15 @@ MSBuild SDK with the build, package and symbol defaults for New Bit Labs .NET re
 A repo sets its values (authors, URLs, license, description) once in `Directory.Build.props` and gets:
 
 - compiler defaults: latest C#, nullable, implicit usings, shared `NoWarn` and `WarningsAsErrors`;
+- Sealant: classes not sealed, static, abstract or marked unsealed are errors (`SEAL0001`), unless `NblUseSealant=false`;
 - XML documentation in packages, with a warning for each public member without docs;
+- trim, AOT and single-file warnings as errors, at build and at publish, unless `NblAotWarningsAsErrors=false`;
 - all output under `artifacts/`, packages under `packages/`;
 - central package management, with MinVer versioning from git tags;
 - symbol packages, Source Link and reproducible CI builds;
-- Traversal projects on the newest .NET of the SDK instead of `net45`;
-- package metadata for packable projects: license, project and release URLs, copyright, description, tags, and the root `README.md` and `Icon.png` when present.
+- Traversal projects on the newest .NET of the SDK instead of `net45`, without inherited package references;
+- package metadata for packable projects: license, project and release URLs, copyright, description, tags, and the root `README.md` and `Icon.png` when present;
+- app metadata for deployable projects (`IsDeployable=true`): copyright and description in the assembly and file version resource; license, project URL and description in container image labels.
 
 ## Usage
 
@@ -63,13 +66,15 @@ Defaults, each applied only when the property is empty.
 | Area | Values |
 |---|---|
 | Common | `LangVersion=latest`, `Nullable=enable`, `ImplicitUsings=true`, `Configuration=Debug`, shared `NoWarn` and `WarningsAsErrors` |
-| Errors | Non-exhaustive switch expressions (`CS8509`), nullable warnings, tasks not awaited (`CS4014`; a discard `_ = Task()` is allowed). A switch handling every named enum value but no `_` arm stays a warning (`CS8524`) |
+| Errors | Non-exhaustive switch expressions (`CS8509`), nullable warnings, tasks not awaited (`CS4014`; a discard `_ = Task()` is allowed), classes not sealed, static, abstract or marked unsealed (`SEAL0001`). A switch handling every named enum value but no `_` arm stays a warning (`CS8524`) |
+| Analyzers | `Sealant` as `GlobalPackageReference` while `NblUseSealant=true` (default); `false` in `Directory.Build.props` or the project body removes it |
 | Versioning | `MinVerTagPrefix=v`, `MinVerDefaultPreReleaseIdentifiers=dev`; `MinVer` as `GlobalPackageReference` |
 | Output | `UseArtifactsOutput`, `ArtifactsPath=<root>/artifacts/<project path>`, `PackageOutputPath=<root>/packages` |
 | Packages | `IsPackable=false`, `ManagePackageVersionsCentrally=true` |
+| Apps | `IsDeployable=false`; see [Deployable projects](#deployable-projects) |
 | Symbols | `DebugType=portable`, `IncludeSymbols`, `SymbolPackageFormat=snupkg`, `EmbedUntrackedSources` |
 | Reproducible builds | `PublishRepositoryUrl=true`; `ContinuousIntegrationBuild=true` when `CI`, `GITHUB_ACTIONS` or `TF_BUILD` is `true`; `RepositoryBranch` from `GITHUB_REF` |
-| Traversal | `TargetFramework=net$(NETCoreAppMaximumVersion)` on Traversal projects; see [Traversal projects](#traversal-projects) |
+| Traversal | `TargetFramework=net$(NETCoreAppMaximumVersion)` on Traversal projects, inherited `PackageReference` items removed; see [Traversal projects](#traversal-projects) |
 
 `<root>` is `NblRepositoryRoot`: the folder of the nearest `global.json`.
 
@@ -79,6 +84,10 @@ The Traversal SDK defaults `TargetFramework` to `net45`. A `dirs.proj` then fail
 
 `Sdk.props` sets `TargetFramework` of Traversal projects to the newest .NET of the SDK, `net$(NETCoreAppMaximumVersion)`, as proposed upstream in [microsoft/MSBuildSdks#610](https://github.com/microsoft/MSBuildSdks/pull/610). A `TargetFramework` set in the Traversal project wins.
 
+`NewBitLabs.Sdk.Traversal.props` removes the `PackageReference` items a Traversal project inherits from a `Directory.Build.props`, so a `test/Directory.Build.props` can reference TUnit without a condition. Restoring and building TUnit in a `dirs.proj` would otherwise flag vulnerable packages the runtime already provides (NU1903). Package references in the Traversal project itself and `GlobalPackageReference` items are kept.
+
+`Sdk.props` imports it through `CustomAfterTraversalProps`: after every `Directory.Build.props`, before the project body. The Traversal SDK imports one file there; a `CustomAfterTraversalProps` set before the `Sdk.props` import is imported from `NewBitLabs.Sdk.Traversal.props`.
+
 ## NewBitLabs.Sdk.Before.targets
 
 Imported by `Sdk.props` through `BeforeMicrosoftNETSdkTargets`: after the project body, before Microsoft.NET.Sdk reads its compiler settings. A value set by the project is kept.
@@ -86,6 +95,12 @@ Imported by `Sdk.props` through `BeforeMicrosoftNETSdkTargets`: after the projec
 | Property | Value |
 |---|---|
 | `GenerateDocumentationFile` | `true` for packable projects: the package gets `<assembly>.xml` next to the assembly, for IntelliSense descriptions, and public members without docs warn (`CS1591`) |
+| `NblAotWarningsAsErrors` | `true`; `false` in `Directory.Build.props` or the project body turns off the two rows below and the `GlobalAnalyzerConfigFiles` item, leaving trim and AOT warnings as warnings |
+| `ILLinkTreatWarningsAsErrors`, `IlcTreatWarningsAsErrors` | `true` while `NblAotWarningsAsErrors=true`: trim and AOT warnings fail `PublishTrimmed` and `PublishAot` |
+
+| Item | Value |
+|---|---|
+| `GlobalAnalyzerConfigFiles` | `NewBitLabs.Sdk.Aot.globalconfig` while `NblAotWarningsAsErrors=true`: the `Trimming`, `AOT` and `SingleFile` analyzer categories (IL2xxx, IL3xxx, IL4xxx) are errors in projects that enable them (`IsAotCompatible`, `IsTrimmable`, `PublishAot`, `PublishTrimmed`). A rule set in `.editorconfig` and `[UnconditionalSuppressMessage]` still apply |
 
 ## NewBitLabs.Sdk.targets
 
@@ -100,11 +115,29 @@ Imported by `Sdk.props` after the project body, so a value set by the project is
 | `PackageProjectUrl` | `RepositoryUrl` |
 | `Copyright` | `Copyright (c) $(Year) $(Authors)` |
 | `PackageLicenseExpression` | `RepositoryLicense`, unless `PackageLicenseFile` is set |
+| `Description` | `RepositoryDescription` |
 | `PackageDescription` | `Description`, else `RepositoryDescription` |
 | `PackageTags` | `RepositoryTags` |
 | `PackageReleaseNotes` | `$(RepositoryUrl)/releases` |
 
-Package values apply to packable projects only.
+| Project | Gets |
+|---|---|
+| Packable (`IsPackable=true`) | Every row except `Description` |
+| Deployable (`IsDeployable=true`) | `RepositoryUrl`, `PackageProjectUrl`, `Copyright`, `PackageLicenseExpression`, `Description` |
+| Neither | `RepositoryUrl` |
+
+### Deployable projects
+
+`IsDeployable=true` in the project marks an app that ships as an executable or a container image. Not detected from `OutputType`: test and build-script projects are executables too.
+
+| Value | Ends up in |
+|---|---|
+| `Copyright` | `AssemblyCopyrightAttribute`; file version resource `LegalCopyright` |
+| `Description` | `AssemblyDescriptionAttribute`; file version resource `Comments`; container labels `org.opencontainers.image.description` and `org.opencontainers.artifact.description` |
+| `PackageProjectUrl` | Container labels `org.opencontainers.image.url` and `org.opencontainers.image.documentation` |
+| `PackageLicenseExpression` | Container label `org.opencontainers.image.licenses` |
+
+The .NET SDK fills the rest from values every project has: `Authors` (`Company`, `image.authors`), version and commit from MinVer and Source Link (`InformationalVersion`, `image.version`, `image.source`, `image.revision`). `Product` and `AssemblyTitle` stay `AssemblyName`; `Title` (`image.title`) is set per project when needed.
 
 Readme and icon:
 
