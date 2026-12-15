@@ -12,6 +12,10 @@
     Own.0.0.0-dev.snupkg
   ],
   Bin: [
+    src/App/bin/App/release/App.deps.json,
+    src/App/bin/App/release/App.dll,
+    src/App/bin/App/release/App.pdb,
+    src/App/bin/App/release/App.runtimeconfig.json,
     src/Docs/bin/Docs/release/Docs.deps.json,
     src/Docs/bin/Docs/release/Docs.dll,
     src/Docs/bin/Docs/release/Docs.pdb,

@@ -2,7 +2,9 @@
   Nupkg: [
     NewBitLabs.Sdk.nuspec,
     README.md,
+    Sdk/NewBitLabs.Sdk.Aot.globalconfig,
     Sdk/NewBitLabs.Sdk.Before.targets,
+    Sdk/NewBitLabs.Sdk.Traversal.props,
     Sdk/NewBitLabs.Sdk.targets,
     Sdk/Sdk.props,
     Sdk/Sdk.targets,

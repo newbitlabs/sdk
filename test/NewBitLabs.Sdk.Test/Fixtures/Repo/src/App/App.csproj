@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Deployable app: copyright, license, project URL and repo description; not packable. No apphost: same output on every OS -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <IsDeployable>true</IsDeployable>
+  </PropertyGroup>
+</Project>

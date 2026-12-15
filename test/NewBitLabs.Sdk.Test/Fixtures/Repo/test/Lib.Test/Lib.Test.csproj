@@ -5,7 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="TUnit" />
     <ProjectReference Include="../../src/Lib/Lib.csproj" />
   </ItemGroup>
 </Project>

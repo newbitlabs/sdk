@@ -2,4 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="*/*.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
 </Project>
