@@ -1,7 +1,9 @@
 namespace NewBitLabs.Cake.Test;
 
-/// <summary><see cref="PreRelease.Normalize"/>: SemVer 2.0 pre-release identifiers, lowercased; <see langword="null"/> when invalid.</summary>
-public class PreReleaseTests
+/// <summary>
+/// <see cref="PreRelease.Normalize"/>: SemVer 2.0 pre-release identifiers, lowercased; <see langword="null"/> when invalid.
+/// </summary>
+public sealed class PreReleaseTests
 {
     [Test]
     [Arguments("dev", "dev")]

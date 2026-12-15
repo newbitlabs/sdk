@@ -32,6 +32,7 @@ Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix 
 | `MinVer(tagPrefix, autoIncrement, defaultPreReleaseIdentifiers)` | `minver-cli` via `dotnet tool exec`; returns the current version, e.g. `1.2.4-dev.3` |
 | `ApplyPackageArgument(settings)` | Reads `--package` in the spelling of its folder `src/*.<package>`, matched ignoring case (e.g. `Sdk` for `--package=sdk`), or `null`; fails unless such a folder exists; sets it as the MSBuild property `Package` on `settings`. For repos selecting one of several packages |
 | `ApplyPreReleaseArgument(settings)` | Reads `--prerelease`, else `PRERELEASE`, else `MinVerDefaultPreReleaseIdentifiers` (environment variables, names matched ignoring case like MSBuild properties), lowercased, or `null`; fails unless SemVer pre-release identifiers (e.g. `preview`, `rc.1`) or when `MinVerDefaultPreReleaseIdentifiers` differs; sets it as the MSBuild property `MinVerDefaultPreReleaseIdentifiers` on `settings`. MinVer appends the commit height, e.g. `1.2.4-preview.5` |
+| `GetBuildRepository()` | The build server, the tag or branch it builds (a pull request's source branch) and whether it is a pull request, from GitHub Actions, Azure Pipelines or GitLab CI variables; no tag or branch on any other server or locally |
 | `GetInformationalVersion()` | The build script's `AssemblyInformationalVersionAttribute`, e.g. `1.2.4-dev.3+<commit>` with MinVer |
 | `Npm(workingDirectory, arguments)` | `npm` |
 | `Renovate(repository, platform, dryRun)` | `npx renovate@<version>`, a pinned version |
@@ -43,7 +44,7 @@ Source files compiled into the script's `Program`, only in a Cake.Sdk app (a pro
 | Helper | Task | Arguments |
 |---|---|---|
 | `AddMinVerTask(name, tagPrefix)` | Logs the `MinVer` version | `--increment=patch\|minor\|major` |
-| `AddCheckVersionTask(name, packages, tagPrefix)` | Fails unless every package has the tag's version without `tagPrefix` (GitHub Actions tag run) or a pre-release version (any other run). For repos tagging several packages with their own prefixes | `GITHUB_REF_TYPE`, `GITHUB_REF_NAME` |
+| `AddCheckVersionTask(name, packages, tagPrefix)` | Fails unless every package has the tag's version without `tagPrefix` (a tag build, from `GetBuildRepository`) or a pre-release version (any other build). For repos tagging several packages with their own prefixes | The build server's variables |
 | `AddNugetPushTask(name, packages)` | `dotnet nuget push` | `--nuget-source` or `NUGET_SOURCE`; `NUGET_API_KEY` |
 | `AddRenovateTask(name)` | Renovate | `--repository`, `--platform` or `RENOVATE_PLATFORM`, `--dry-run`; `RENOVATE_TOKEN` |
 

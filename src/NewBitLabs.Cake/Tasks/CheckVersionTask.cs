@@ -5,15 +5,15 @@ public static partial class Program
 {
     /// <summary>
     /// Registers a task failing unless every package matching <paramref name="packages"/> has the version a publish should push.
-    /// GitHub Actions tag run (<c>GITHUB_REF_TYPE=tag</c>): the tag name without <paramref name="tagPrefix"/>; a tag without that prefix fails.
-    /// Any other run: a pre-release version.
+    /// Tag build (<see cref="NewBitLabs.Cake.BuildRepositoryAliases.GetBuildRepository"/>): the tag name without <paramref name="tagPrefix"/>; a tag without that prefix fails.
+    /// Any other build, local included: a pre-release version.
     /// Use before the push when a repo tags several packages with their own prefixes (e.g. <c>cake-v</c>, <c>sdk-v</c>):
     /// a project whose <c>MinVerTagPrefix</c> does not match its tag packs <c>0.0.0-dev.N</c> instead of the tagged version.
     /// </summary>
     /// <remarks>Example: <c>dotnet cake.cs --target=check-version</c></remarks>
     public static CakeTaskBuilder AddCheckVersionTask(string name = "Check-Version", string packages = "packages/*.nupkg", string tagPrefix = "v")
     {
-        var tag = EnvironmentVariable("GITHUB_REF_TYPE") == "tag" ? EnvironmentVariable("GITHUB_REF_NAME") : null;
+        var tag = GetBuildRepository().Tag;
 
         return Task(name)
             .Does(() =>
@@ -34,7 +34,7 @@ public static partial class Program
                 {
                     var releases = found.Where(package => !package.Version.Contains('-')).ToList();
                     if (releases.Count != 0)
-                        throw new CakeException($"Release versions need a {tagPrefix}X.Y.Z tag run, packed: {Format(releases)}");
+                        throw new CakeException($"Only pre-releases are published outside a tag run, packed release versions: {Format(releases)}. MinVer packs X.Y.Z on a commit with the package's X.Y.Z tag: publish it from that tag's run, or leave it out of this run");
                 }
 
                 Information("Versions: {0}", Format(found));

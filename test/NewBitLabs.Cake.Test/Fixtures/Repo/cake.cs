@@ -16,6 +16,8 @@ Task("Alias").Does(() =>
     Information("InformationalVersion: {0}", GetInformationalVersion());
 });
 
+Task("Repository").Does(() => Information("Repository: {0}", GetBuildRepository()));
+
 Task("Package").Does(() =>
 {
     var settings = new DotNetMSBuildSettings();

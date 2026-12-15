@@ -3,13 +3,17 @@ using System.Text.RegularExpressions;
 
 namespace NewBitLabs.Cake.Test;
 
-public partial class CakeTests
+public sealed partial class CakeTests
 {
-    /// <summary>Compiled aliases in <c>lib/</c>, task helper sources in <c>build/</c> with the targets that compile them under Cake.Sdk, no Cake dependencies.</summary>
+    /// <summary>
+    /// Compiled aliases in <c>lib/</c>, task helper sources in <c>build/</c> with the targets that compile them under Cake.Sdk, no Cake dependencies.
+    /// </summary>
     [Test]
     public async Task Package() => await Verify(Fixture.FeedPackage("NewBitLabs.Cake"));
 
-    /// <summary>The <c>MinVer</c> task from the source helpers, on a tagged HEAD and one commit past it, per increment.</summary>
+    /// <summary>
+    /// The <c>MinVer</c> task from the source helpers, on a tagged HEAD and one commit past it, per increment.
+    /// </summary>
     [Test]
     public async Task MinVerTask()
     {
@@ -28,7 +32,9 @@ public partial class CakeTests
         await Assert.That(major).Contains("Version: 2.0.0-dev.1");
     }
 
-    /// <summary><c>Check-Version</c> with default tag prefix <c>v</c>, on GitHub Actions tag runs and other runs.</summary>
+    /// <summary>
+    /// <c>Check-Version</c> with default tag prefix <c>v</c>, on GitHub Actions and Azure Pipelines tag runs and other runs.
+    /// </summary>
     [Test]
     public async Task CheckVersionTask()
     {
@@ -38,10 +44,13 @@ public partial class CakeTests
         await Assert.That(CheckVersion(repo, "0.0.0-dev.1", "v1.2.3")).Contains("Tag v1.2.3 expects version 1.2.3, packed: Lib 0.0.0-dev.1");
         await Assert.That(CheckVersion(repo, "1.2.3", "sdk-v1.2.3")).Contains("Tag sdk-v1.2.3 does not start with v");
         await Assert.That(CheckVersion(repo, "1.2.4-dev.1", null)).Contains("Versions: Lib 1.2.4-dev.1");
-        await Assert.That(CheckVersion(repo, "1.2.3", null)).Contains("Release versions need a vX.Y.Z tag run, packed: Lib 1.2.3");
+        await Assert.That(CheckVersion(repo, "1.2.3", null, new() { ["TF_BUILD"] = "True", ["BUILD_SOURCEBRANCH"] = "refs/tags/v1.2.3" })).Contains("Versions: Lib 1.2.3");
+        await Assert.That(CheckVersion(repo, "1.2.3", null)).Contains("Only pre-releases are published outside a tag run, packed release versions: Lib 1.2.3. MinVer packs X.Y.Z on a commit with the package's X.Y.Z tag");
     }
 
-    /// <summary>A project without Cake.Sdk (e.g. Cake Frosting) builds with the aliases only: the task helper sources are not compiled.</summary>
+    /// <summary>
+    /// A project without Cake.Sdk (e.g. Cake Frosting) builds with the aliases only: the task helper sources are not compiled.
+    /// </summary>
     [Test]
     public async Task WithoutCakeSdk()
     {
@@ -50,7 +59,9 @@ public partial class CakeTests
         await Assert.That(output).Contains("Alias: NewBitLabs.Cake.MinVerAliases");
     }
 
-    /// <summary>The compiled aliases, called through the proxies Cake.Sdk generates, with their defaults.</summary>
+    /// <summary>
+    /// The compiled aliases, called through the proxies Cake.Sdk generates, with their defaults.
+    /// </summary>
     [Test]
     public async Task Alias()
     {
@@ -64,7 +75,43 @@ public partial class CakeTests
         await Assert.That(output).Contains("InformationalVersion: 1.0.0+");
     }
 
-    /// <summary><c>ApplyPackageArgument</c> and the <c>Package</c> property it sets: none, a package with a <c>src/*.&lt;package&gt;</c> folder, an unknown package.</summary>
+    /// <summary>
+    /// <c>GetBuildRepository</c>: tag, branch and pull request builds of each supported build server, from its variables; a local build.
+    /// </summary>
+    [Test]
+    public async Task GetBuildRepository()
+    {
+        using var repo = Fixture.Create("Repo");
+        Dictionary<string, string> gitHub = new() { ["GITHUB_ACTIONS"] = "true" };
+        Dictionary<string, string> azure = new() { ["TF_BUILD"] = "True" };
+        Dictionary<string, string> gitLab = new() { ["CI_SERVER"] = "yes", ["CI_SERVER_NAME"] = "GitLab", ["CI_SERVER_VERSION"] = "17.0.0" };
+
+        (Dictionary<string, string> Environment, string Expected)[] cases =
+        [
+            ([], "Provider = Local, Tag = , Branch = , IsPullRequest = False"),
+            (new(gitHub) { ["GITHUB_REF_TYPE"] = "tag", ["GITHUB_REF_NAME"] = "sdk-v1.2.3" }, "Provider = GitHubActions, Tag = sdk-v1.2.3, Branch = , IsPullRequest = False"),
+            (new(gitHub) { ["GITHUB_REF_TYPE"] = "branch", ["GITHUB_REF_NAME"] = "main" }, "Provider = GitHubActions, Tag = , Branch = main, IsPullRequest = False"),
+            (new(gitHub) { ["GITHUB_REF_TYPE"] = "branch", ["GITHUB_REF_NAME"] = "12/merge", ["GITHUB_HEAD_REF"] = "feature", ["GITHUB_EVENT_NAME"] = "pull_request" },
+                "Provider = GitHubActions, Tag = , Branch = feature, IsPullRequest = True"),
+            (new(azure) { ["BUILD_SOURCEBRANCH"] = "refs/tags/sdk-v1.2.3" }, "Provider = AzurePipelines, Tag = sdk-v1.2.3, Branch = , IsPullRequest = False"),
+            (new(azure) { ["BUILD_SOURCEBRANCH"] = "refs/heads/main" }, "Provider = AzurePipelines, Tag = , Branch = main, IsPullRequest = False"),
+            (new(azure) { ["BUILD_SOURCEBRANCH"] = "refs/pull/12/merge", ["SYSTEM_PULLREQUEST_PULLREQUESTID"] = "12", ["SYSTEM_PULLREQUEST_SOURCEBRANCH"] = "refs/heads/feature" },
+                "Provider = AzurePipelines, Tag = , Branch = feature, IsPullRequest = True"),
+            (new(gitLab) { ["CI_COMMIT_TAG"] = "sdk-v1.2.3", ["CI_COMMIT_REF_NAME"] = "sdk-v1.2.3" }, "Provider = GitLabCI, Tag = sdk-v1.2.3, Branch = , IsPullRequest = False"),
+            (new(gitLab) { ["CI_COMMIT_REF_NAME"] = "main" }, "Provider = GitLabCI, Tag = , Branch = main, IsPullRequest = False"),
+            (new(gitLab) { ["CI_COMMIT_REF_NAME"] = "feature", ["CI_MERGE_REQUEST_ID"] = "5", ["CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"] = "feature" },
+                "Provider = GitLabCI, Tag = , Branch = feature, IsPullRequest = True"),
+        ];
+
+        foreach (var (environment, expected) in cases)
+        {
+            await Assert.That(Cake(repo, environment, "--target=repository")).Contains($"Repository: BuildRepository {{ {expected} }}");
+        }
+    }
+
+    /// <summary>
+    /// <c>ApplyPackageArgument</c> and the <c>Package</c> property it sets: none, a package with a <c>src/*.&lt;package&gt;</c> folder, an unknown package.
+    /// </summary>
     [Test]
     public async Task ApplyPackageArgument()
     {
@@ -118,7 +165,9 @@ public partial class CakeTests
             .Contains("Invalid pre-release `dev_1` from --prerelease: expected SemVer pre-release identifiers");
     }
 
-    /// <summary><c>Nuget-Push</c> skips, failing the run, without source, API key or packages.</summary>
+    /// <summary>
+    /// <c>Nuget-Push</c> skips, failing the run, without source, API key or packages.
+    /// </summary>
     [Test]
     public async Task NugetPushTaskSkips()
     {
@@ -137,13 +186,17 @@ public partial class CakeTests
             .Contains("skipped due to a criteria: No packages were produced");
     }
 
-    /// <summary>Runs the fixture's <c>cake.cs</c>; output without ANSI colors.</summary>
+    /// <summary>
+    /// Runs the fixture's <c>cake.cs</c>; output without ANSI colors.
+    /// </summary>
     static string Cake(Fixture repo, params string[] arguments) => Cake(repo, new Dictionary<string, string>(), arguments);
 
     static string Cake(Fixture repo, IReadOnlyDictionary<string, string> environment, params string[] arguments) =>
         AnsiRegex().Replace(repo.Dotnet(environment, ["run", "cake.cs", "--", .. arguments]), "");
 
-    /// <summary>Output, or the failure of a non-zero exit code; without ANSI colors and line breaks.</summary>
+    /// <summary>
+    /// Output, or the failure of a non-zero exit code; without ANSI colors and line breaks.
+    /// </summary>
     static string CakeOrFailure(Fixture repo, IReadOnlyDictionary<string, string> environment, params string[] arguments)
     {
         string output;
@@ -160,9 +213,10 @@ public partial class CakeTests
     }
 
     /// <summary>
-    /// Runs <c>Check-Version</c> with only <c>packages/Lib.&lt;version&gt;.nupkg</c>, as a tag run of <paramref name="tag"/> or a run without tag.
+    /// Runs <c>Check-Version</c> with only <c>packages/Lib.&lt;version&gt;.nupkg</c>, as a GitHub Actions tag run of <paramref name="tag"/>,
+    /// a run without tag, or a run in <paramref name="environment"/>.
     /// </summary>
-    static string CheckVersion(Fixture repo, string version, string? tag)
+    static string CheckVersion(Fixture repo, string version, string? tag, Dictionary<string, string>? environment = null)
     {
         var packages = repo.Resolve("packages");
         if (Directory.Exists(packages))
@@ -177,7 +231,7 @@ public partial class CakeTests
             writer.Write($"""<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd"><metadata><id>Lib</id><version>{version}</version></metadata></package>""");
         }
 
-        var environment = tag is null ? new Dictionary<string, string>() : new() { ["GITHUB_REF_TYPE"] = "tag", ["GITHUB_REF_NAME"] = tag };
+        environment ??= tag is null ? [] : new() { ["GITHUB_ACTIONS"] = "true", ["GITHUB_REF_TYPE"] = "tag", ["GITHUB_REF_NAME"] = tag };
         return CakeOrFailure(repo, environment, "--target=check-version");
     }
 
