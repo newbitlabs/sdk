@@ -6,6 +6,8 @@ The New Bit Labs software development kit: shared build tooling for .NET repos, 
 |---|---|---|---|
 | NewBitLabs.Cake | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Cake)](https://www.nuget.org/packages/NewBitLabs.Cake) | Aliases and task helpers for a repo's Cake.Sdk build script (`cake.cs`): MinVer versions, a publish version guard, NuGet push, Renovate, npm | [Usage](src/NewBitLabs.Cake/README.md) |
 | NewBitLabs.Sdk | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Sdk)](https://www.nuget.org/packages/NewBitLabs.Sdk) | MSBuild SDK for a repo's `Directory.Build.props`: compiler defaults, artifacts layout, central package management, MinVer versioning, symbols and Source Link, and package metadata (license, URLs, readme, icon) from a few repo values | [Usage](src/NewBitLabs.Sdk/README.md) |
+| NewBitLabs.Primitives | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Primitives)](https://www.nuget.org/packages/NewBitLabs.Primitives) | `Result<T>`, a union of `Some<T>` and `Problem`, with creation and chaining helpers, and `Option<T>`, a union of `Some<T>` and `None`, both with JSON support, plus `Problem` (RFC 9457 problem details) with span and metric recording and `ProblemException` | [Usage](src/NewBitLabs.Primitives/README.md) |
+| NewBitLabs.Sdk | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Sdk)](https://www.nuget.org/packages/NewBitLabs.Sdk) | MSBuild SDK for a repo's `Directory.Build.props`: compiler defaults, artifacts layout, central package management, MinVer versioning, symbols and Source Link, and package and app metadata (license, URLs, copyright, description, readme, icon) from a few repo values | [Usage](src/NewBitLabs.Sdk/README.md) |
 
 Each package README has its usage.
 
@@ -14,6 +16,7 @@ Each package README has its usage.
 | Path | Contents |
 |---|---|
 | `src/NewBitLabs.Cake` | Cake aliases (compiled) and task helpers (`Tasks/`, packed as source) |
+| `src/NewBitLabs.Primitives` | `Result<T>`, `Option<T>`, `Problem` |
 | `src/NewBitLabs.Sdk` | MSBuild SDK: `Sdk/Sdk.props`, `Sdk/NewBitLabs.Sdk.targets` |
 | `test/` | Fixture repos built against the packed packages, with Verify snapshots |
 | `cake.cs` | This repo's build: restore, build, pack, test, publish |
@@ -35,6 +38,7 @@ Each package has its own tag prefix; MinVer versions it from its tags. [publish.
 | Package | Tag |
 |---|---|
 | NewBitLabs.Cake | `cake-vX.Y.Z` |
+| NewBitLabs.Primitives | `primitives-vX.Y.Z` |
 | NewBitLabs.Sdk | `sdk-vX.Y.Z` |
 
 A tag on `main` publishes `X.Y.Z`. A manual run publishes a pre-release of the chosen package, or both, from any branch, with the chosen pre-release identifiers (default `dev`), e.g. `1.2.4-dev.17.5` (run 17, 5 commits after the last tag) or `1.2.4-preview.17.5`.

@@ -42,6 +42,17 @@ jobs:
               - src/NewBitLabs.Cake/**
               - src/NewBitLabs.Sdk/Sdk/**
               - test/NewBitLabs.Cake.Test/**
+            Diagnostics:
+              - *shared
+              - src/NewBitLabs.Diagnostics/**
+              - src/NewBitLabs.Primitives/**
+              - sample/NewBitLabs.Diagnostics.Sample*/**
+              - test/NewBitLabs.Diagnostics.Test/**
+            Primitives:
+              - *shared
+              - src/NewBitLabs.Primitives/**
+              - sample/NewBitLabs.Primitives.Sample*/**
+              - test/NewBitLabs.Primitives.Test/**
             Sdk:
               - *shared
               - src/NewBitLabs.Sdk/**
@@ -70,4 +81,4 @@ jobs:
         uses: newbitlabs/actions/cake-file@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
         with:
           target: pull-request
-          arguments: ${{ steps.package.outputs.arguments }}
+          arguments: --samples ${{ steps.package.outputs.arguments }}

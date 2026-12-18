@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.Build.Traversal">
+  <!-- Package: a project name in src/ without NewBitLabs., e.g. Sdk: only that package's sample, if any; empty: all -->
+  <ItemGroup>
+    <ProjectReference Include="*/*.csproj" Condition="'$(Package)' == ''" />
+    <ProjectReference Include="NewBitLabs.$(Package).Sample*/*.csproj" Condition="'$(Package)' != ''" />
+  </ItemGroup>
+</Project>

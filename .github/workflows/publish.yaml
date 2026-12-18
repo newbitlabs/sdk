@@ -13,6 +13,8 @@ on:
         required: true
         options:
           - Cake
+          - Diagnostics
+          - Primitives
           - Sdk
       prerelease:
         description: Pre-release identifiers, e.g. preview; the run number and commit height follow, e.g. 1.2.4-preview.17.5

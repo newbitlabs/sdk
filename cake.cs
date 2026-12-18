@@ -7,6 +7,7 @@
 var rootProject = "cake.proj";
 var srcProject = "src/dirs.proj";
 var testProject = "test/dirs.proj";
+var sampleProject = "sample/dirs.proj";
 var buildSettings = new DotNetMSBuildSettings().SetConfiguration("Release");
 
 var target = Argument<string>("target");
@@ -17,6 +18,7 @@ Information("Version: v{0}", GetInformationalVersion());
 
 var renovate = AddRenovateTask();
 var minVerCake = AddMinVerTask("MinVer-Cake", "cake-v");
+var minVerPrimitives = AddMinVerTask("MinVer-Primitives", "primitives-v");
 var minVerSdk = AddMinVerTask("MinVer-Sdk", "sdk-v");
 
 var restore = Task("Restore")
@@ -52,8 +54,17 @@ var test = Task("Test")
         ArgumentCustomization = args => args.Append("-t:Test"),
     }));
 
+var buildSamples = Task("Build-Samples")
+    .WithCriteria(samples)
+    .IsDependentOn(build)
+    .Does(() => DotNetBuild(sampleProject, new()
+    {
+        MSBuildSettings = buildSettings,
+    }));
+
 var pullRequest = Task("Pull-Request")
     .IsDependentOn(build)
+    .IsDependentOn(buildSamples)
     .IsDependentOn(test);
 
 var checkVersion = AddCheckVersionTask(

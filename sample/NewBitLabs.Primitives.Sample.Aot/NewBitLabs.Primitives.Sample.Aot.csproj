@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../NewBitLabs.Primitives.Sample/*.cs" />
+    <ProjectReference Include="../../src/NewBitLabs.Primitives/NewBitLabs.Primitives.csproj" />
+  </ItemGroup>
+</Project>
