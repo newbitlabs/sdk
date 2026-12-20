@@ -1,15 +1,19 @@
 <Solution>
   <Folder Name="/sample/">
+    <Project Path="sample/NewBitLabs.Diagnostics.Sample/NewBitLabs.Diagnostics.Sample.csproj" />
+    <Project Path="sample/NewBitLabs.Diagnostics.Sample.Aot/NewBitLabs.Diagnostics.Sample.Aot.csproj" />
     <Project Path="sample/NewBitLabs.Primitives.Sample/NewBitLabs.Primitives.Sample.csproj" />
     <Project Path="sample/NewBitLabs.Primitives.Sample.Aot/NewBitLabs.Primitives.Sample.Aot.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/NewBitLabs.Cake/NewBitLabs.Cake.csproj" />
+    <Project Path="src/NewBitLabs.Diagnostics/NewBitLabs.Diagnostics.csproj" />
     <Project Path="src/NewBitLabs.Primitives/NewBitLabs.Primitives.csproj" />
     <Project Path="src/NewBitLabs.Sdk/NewBitLabs.Sdk.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/NewBitLabs.Cake.Test/NewBitLabs.Cake.Test.csproj" />
+    <Project Path="test/NewBitLabs.Diagnostics.Test/NewBitLabs.Diagnostics.Test.csproj" />
     <Project Path="test/NewBitLabs.Primitives.Test/NewBitLabs.Primitives.Test.csproj" />
     <Project Path="test/NewBitLabs.Sdk.Test/NewBitLabs.Sdk.Test.csproj" />
   </Folder>

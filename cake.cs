@@ -12,12 +12,14 @@ var buildSettings = new DotNetMSBuildSettings().SetConfiguration("Release");
 
 var target = Argument<string>("target");
 var package = ApplyPackageArgument(buildSettings);
+var samples = HasArgument("samples");
 ApplyPreReleaseArgument(buildSettings);
 
 Information("Version: v{0}", GetInformationalVersion());
 
 var renovate = AddRenovateTask();
 var minVerCake = AddMinVerTask("MinVer-Cake", "cake-v");
+var minVerDiagnostics = AddMinVerTask("MinVer-Diagnostics", "diagnostics-v");
 var minVerPrimitives = AddMinVerTask("MinVer-Primitives", "primitives-v");
 var minVerSdk = AddMinVerTask("MinVer-Sdk", "sdk-v");
 
