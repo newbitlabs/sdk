@@ -15,6 +15,10 @@
   "prHourlyLimit": 10,
   "packageRules": [
     {
+      "matchFileNames": [".github/workflows/**"],
+      "enabled": false
+    },
+    {
       "description": "Test fixtures reference NewBitLabs.* as {Version:<id>}, filled from packages/ when a test copies the fixture",
       "matchFileNames": ["test/**/Fixtures/**"],
       "matchPackageNames": ["NewBitLabs.*"],
