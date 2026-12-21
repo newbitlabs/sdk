@@ -15,7 +15,7 @@ jobs:
       issues: write
     steps:
       - name: Renovate
-        uses: newbitlabs/actions/renovate@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+        uses: newbitlabs/actions/renovate@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
         with:
           token: ${{ secrets.RENOVATE_TOKEN || github.token }}
           project-url: ${{ vars.DEPENDENCIES_PROJECT_URL }}

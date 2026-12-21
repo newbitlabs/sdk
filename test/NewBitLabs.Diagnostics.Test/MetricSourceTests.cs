@@ -19,12 +19,13 @@ public sealed class MetricSourceTests
     [Test]
     public async Task Instruments_record_to_the_meter()
     {
+        var sent = Metered.Metric.SentInstrument;
         var recorded = new List<(long Value, object? Provider)>();
         using var listener = new MeterListener
         {
             InstrumentPublished = (instrument, listener) =>
             {
-                if (instrument == Metered.Metric.SentInstrument)
+                if (instrument == sent)
                 {
                     listener.EnableMeasurementEvents(instrument);
                 }

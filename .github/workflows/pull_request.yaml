@@ -74,11 +74,11 @@ jobs:
 
       - name: Setup .NET
         if: steps.filter.outputs.changes != '[]'
-        uses: newbitlabs/actions/setup-dotnet@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+        uses: newbitlabs/actions/setup-dotnet@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
 
       - name: Cake File
         if: steps.filter.outputs.changes != '[]'
-        uses: newbitlabs/actions/cake-file@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+        uses: newbitlabs/actions/cake-file@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
         with:
           target: pull-request
           arguments: --samples ${{ steps.package.outputs.arguments }}

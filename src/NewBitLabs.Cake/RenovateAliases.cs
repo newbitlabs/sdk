@@ -24,7 +24,7 @@ public static class RenovateAliases
     [CakeMethodAlias]
     public static void Renovate(this ICakeContext context, string repository, string platform, bool dryRun)
     {
-        var args = new ProcessArgumentBuilder().Append("--yes").Append("renovate@45.15.5");
+        var args = new ProcessArgumentBuilder().Append("--yes").Append("renovate@45.47.1");
         if (dryRun)
         {
             args.Append("--platform=local").Append("--onboarding=false").Append("--require-config=optional");

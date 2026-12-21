@@ -36,7 +36,7 @@ jobs:
 
       # Tag runs only; a workflow_dispatch run passes
       - name: Enforce Tag on Main
-        uses: newbitlabs/actions/enforce-tag-on-branch@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+        uses: newbitlabs/actions/enforce-tag-on-branch@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
 
       # --package (matched ignoring case): the tag prefix, e.g. cake for cake-v1.2.3, or the chosen package
       - name: Package
@@ -56,13 +56,13 @@ jobs:
           user: ${{ secrets.NUGET_USER }}
 
       - name: Setup .NET
-        uses: newbitlabs/actions/setup-dotnet@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+        uses: newbitlabs/actions/setup-dotnet@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
 
       # Check-Version (cake.cs) fails a tag run unless the package has the tag's version, and a dispatch run unless it is a pre-release.
       # PreRelease (ApplyPreReleaseArgument in cake.cs): the chosen identifiers (dev on tag runs, where MinVer ignores them) and the run number,
       # for unique dispatch versions across branches, e.g. 1.2.4-dev.17.5.
       - name: Cake File
-        uses: newbitlabs/actions/cake-file@e6ce7a49fe1c2ffbce6570ed62f7f91c77d2f23c # v1.0.1
+        uses: newbitlabs/actions/cake-file@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
           NUGET_SOURCE: https://api.nuget.org/v3/index.json
