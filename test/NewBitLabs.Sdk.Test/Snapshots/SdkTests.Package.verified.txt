@@ -5,6 +5,7 @@
     Sdk/NewBitLabs.Sdk.Aot.globalconfig,
     Sdk/NewBitLabs.Sdk.Before.targets,
     Sdk/NewBitLabs.Sdk.Traversal.props,
+    Sdk/NewBitLabs.Sdk.globalconfig,
     Sdk/NewBitLabs.Sdk.targets,
     Sdk/Sdk.props,
     Sdk/Sdk.targets,

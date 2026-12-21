@@ -15,7 +15,9 @@ namespace NewBitLabs.Testing;
 /// </summary>
 public sealed partial class Fixture : IDisposable
 {
-    /// <summary>Version MinVer gives a package packed in a fixture: no tags, default pre-release identifier <c>dev</c>.</summary>
+    /// <summary>
+    /// Version MinVer gives a package packed in a fixture: no tags, default pre-release identifier <c>dev</c>.
+    /// </summary>
     public const string PackageVersion = "0.0.0-dev";
 
     static readonly string FixturesPath = Metadata("Fixtures");
@@ -34,7 +36,9 @@ public sealed partial class Fixture : IDisposable
         temp = Path.Combine(directory, "temp");
     }
 
-    /// <summary>Removes <c>NewBitLabs.*</c> from the fixture packages folder, so each test session restores the packages in the feed.</summary>
+    /// <summary>
+    /// Removes <c>NewBitLabs.*</c> from the fixture packages folder, so each test session restores the packages in the feed.
+    /// </summary>
     [Before(TestSession)]
     public static void ClearLocalPackages()
     {
@@ -96,7 +100,9 @@ public sealed partial class Fixture : IDisposable
         Git("commit", "-q", "-m", "init");
     }
 
-    /// <summary>Version of <paramref name="id"/> in the feed; throws if the feed has none.</summary>
+    /// <summary>
+    /// Version of <paramref name="id"/> in the feed; throws if the feed has none.
+    /// </summary>
     public static string FeedVersion(string id) =>
         (Directory.Exists(FeedPath) ? Directory.GetFiles(FeedPath, "*.nupkg") : [])
             .Select(ReadNuspec)
@@ -119,16 +125,22 @@ public sealed partial class Fixture : IDisposable
 
     public string Resolve(string relative) => Path.Combine(Root, relative);
 
-    /// <summary>Runs <c>git</c> in <see cref="Root"/> with a fixed identity.</summary>
+    /// <summary>
+    /// Runs <c>git</c> in <see cref="Root"/> with a fixed identity.
+    /// </summary>
     public string Git(params string[] arguments) =>
         Run("git", ["-c", "user.name=Test", "-c", "user.email=test@localhost", "-c", "commit.gpgsign=false", .. arguments]);
 
-    /// <summary>Runs <c>dotnet</c> in <see cref="Root"/>; throws with the output on a non-zero exit code.</summary>
+    /// <summary>
+    /// Runs <c>dotnet</c> in <see cref="Root"/>; throws with the output on a non-zero exit code.
+    /// </summary>
     public string Dotnet(params string[] arguments) => Run("dotnet", arguments);
 
     public string Dotnet(IReadOnlyDictionary<string, string> environment, params string[] arguments) => Run("dotnet", arguments, environment);
 
-    /// <summary>Evaluated properties of <paramref name="project"/>, scrubbed.</summary>
+    /// <summary>
+    /// Evaluated properties of <paramref name="project"/>, scrubbed.
+    /// </summary>
     public SortedDictionary<string, string> Properties(string project, IReadOnlyDictionary<string, string>? environment, params string[] names)
     {
         // A single -getProperty prints the bare value; two or more print JSON.
@@ -137,7 +149,9 @@ public sealed partial class Fixture : IDisposable
         return new(names.ToDictionary(name => name, name => Scrub(json[name]!.GetValue<string>())));
     }
 
-    /// <summary>Identities of the given item types of <paramref name="project"/>.</summary>
+    /// <summary>
+    /// Identities of the given item types of <paramref name="project"/>.
+    /// </summary>
     public SortedDictionary<string, string[]> Items(string project, params string[] itemTypes)
     {
         var arguments = new[] { "msbuild", project }.Concat(itemTypes.Select(type => $"-getItem:{type}")).ToArray();
@@ -147,7 +161,9 @@ public sealed partial class Fixture : IDisposable
             type => json[type]?.AsArray().Select(item => item!["Identity"]!.GetValue<string>()).Order().ToArray() ?? []));
     }
 
-    /// <summary>File names in <paramref name="relative"/> and below, relative to it with <c>/</c> separators, sorted.</summary>
+    /// <summary>
+    /// File names in <paramref name="relative"/> and below, relative to it with <c>/</c> separators, sorted.
+    /// </summary>
     public string[] Files(string relative)
     {
         var directory = Resolve(relative);
@@ -159,10 +175,14 @@ public sealed partial class Fixture : IDisposable
             : [];
     }
 
-    /// <summary>The <c>.nupkg</c> and <c>.snupkg</c> of <paramref name="id"/> packed in the fixture's <c>packages/</c>.</summary>
+    /// <summary>
+    /// The <c>.nupkg</c> and <c>.snupkg</c> of <paramref name="id"/> packed in the fixture's <c>packages/</c>.
+    /// </summary>
     public Package Package(string id) => Inspect(Resolve($"packages/{id}.{PackageVersion}"), Scrub);
 
-    /// <summary>Replaces <see cref="Root"/>, commit and branch with placeholders; <c>/</c> separators, <c>\n</c> line endings.</summary>
+    /// <summary>
+    /// Replaces <see cref="Root"/>, commit and branch with placeholders; <c>/</c> separators, <c>\n</c> line endings.
+    /// </summary>
     public string Scrub(string value) => ScrubCommon(value.Replace(Root, "{Root}").Replace(Root.Replace('\\', '/'), "{Root}"));
 
     public void Dispose() => DeleteDirectory(directory);
@@ -255,7 +275,9 @@ public sealed partial class Fixture : IDisposable
     static string Metadata(string key) =>
         typeof(Fixture).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == key).Value!;
 
-    /// <summary>Copies <paramref name="source"/> without <c>bin/</c> and <c>obj/</c> (an IDE may restore the fixture projects in place).</summary>
+    /// <summary>
+    /// Copies <paramref name="source"/> without <c>bin/</c> and <c>obj/</c> (an IDE may restore the fixture projects in place).
+    /// </summary>
     static void CopyDirectory(string source, string target)
     {
         foreach (var file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))

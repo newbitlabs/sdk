@@ -1,0 +1,7 @@
+# Code-style rules the SDK turns off, in the IDE as in the build. Added by NewBitLabs.Sdk.Before.targets.
+is_global = true
+dotnet_diagnostic.IDE0039.severity = none
+dotnet_diagnostic.IDE0052.severity = none
+dotnet_diagnostic.IDE0060.severity = none
+dotnet_diagnostic.IDE0130.severity = none
+dotnet_diagnostic.IDE0290.severity = none

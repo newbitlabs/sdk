@@ -2,7 +2,8 @@
 
 [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Sdk)](https://www.nuget.org/packages/NewBitLabs.Sdk)
 
-MSBuild SDK with the build, package and symbol defaults for New Bit Labs .NET repos. No assembly; resolved before restore.
+NewBitLabs.Sdk is an MSBuild SDK for New Bit Labs .NET repos. It contains the build, package and symbol defaults; it has
+no assembly and is resolved before restore.
 
 A repo sets its values (authors, URLs, license, description) once in `Directory.Build.props` and gets:
 
@@ -100,6 +101,7 @@ Imported by `Sdk.props` through `BeforeMicrosoftNETSdkTargets`: after the projec
 
 | Item | Value |
 |---|---|
+| `GlobalAnalyzerConfigFiles` | `NewBitLabs.Sdk.globalconfig`: `IDE0039` (use local function), `IDE0052` (remove unread private member), `IDE0060` (remove unused parameter), `IDE0130` (namespace does not match folder) and `IDE0290` (use primary constructor) are off, in the IDE as in the build; a rule set in `.editorconfig` still applies |
 | `GlobalAnalyzerConfigFiles` | `NewBitLabs.Sdk.Aot.globalconfig` while `NblAotWarningsAsErrors=true`: the `Trimming`, `AOT` and `SingleFile` analyzer categories (IL2xxx, IL3xxx, IL4xxx) are errors in projects that enable them (`IsAotCompatible`, `IsTrimmable`, `PublishAot`, `PublishTrimmed`). A rule set in `.editorconfig` and `[UnconditionalSuppressMessage]` still apply |
 
 ## NewBitLabs.Sdk.targets

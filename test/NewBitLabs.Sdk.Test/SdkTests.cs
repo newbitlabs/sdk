@@ -4,7 +4,9 @@ public sealed class SdkTests
 {
     static readonly Dictionary<string, string> NoCi = [];
 
-    /// <summary>The SDK package: <c>Sdk/Sdk.props</c>, <c>Sdk/Sdk.targets</c>, <c>Sdk/NewBitLabs.Sdk.Before.targets</c>, <c>Sdk/NewBitLabs.Sdk.Aot.globalconfig</c>, <c>Sdk/NewBitLabs.Sdk.Traversal.props</c> and <c>Sdk/NewBitLabs.Sdk.targets</c>, its README, no assembly, no dependencies.</summary>
+    /// <summary>
+    /// The SDK package: <c>Sdk/Sdk.props</c>, <c>Sdk/Sdk.targets</c>, <c>Sdk/NewBitLabs.Sdk.Before.targets</c>, <c>Sdk/NewBitLabs.Sdk.Aot.globalconfig</c>, <c>Sdk/NewBitLabs.Sdk.globalconfig</c>, <c>Sdk/NewBitLabs.Sdk.Traversal.props</c> and <c>Sdk/NewBitLabs.Sdk.targets</c>, its README, no assembly, no dependencies.
+    /// </summary>
     [Test]
     public async Task Package() => await Verify(Fixture.FeedPackage("NewBitLabs.Sdk"));
 
@@ -33,7 +35,9 @@ public sealed class SdkTests
         });
     }
 
-    /// <summary>Defaults from <c>Sdk.props</c> and values from <c>NewBitLabs.Sdk.Before.targets</c> and <c>NewBitLabs.Sdk.targets</c>, for a packable, a non-packable and a deployable project.</summary>
+    /// <summary>
+    /// Defaults from <c>Sdk.props</c> and values from <c>NewBitLabs.Sdk.Before.targets</c> and <c>NewBitLabs.Sdk.targets</c>, for a packable, a non-packable and a deployable project.
+    /// </summary>
     [Test]
     [Arguments("Lib")]
     [Arguments("Internal")]
@@ -73,7 +77,9 @@ public sealed class SdkTests
         await Verify(projectSdkValues);
     }
 
-    /// <summary>Properties of <c>src/Lib</c> in a <c>Repo</c> fixture with its <c>Directory.Build.props</c> rewritten by <paramref name="rewrite"/>.</summary>
+    /// <summary>
+    /// Properties of <c>src/Lib</c> in a <c>Repo</c> fixture with its <c>Directory.Build.props</c> rewritten by <paramref name="rewrite"/>.
+    /// </summary>
     static SortedDictionary<string, string> PropertiesWith(string[] names, Func<string, string> rewrite)
     {
         using var repo = Fixture.Create("Repo");
@@ -99,7 +105,9 @@ public sealed class SdkTests
         await Verify(repo.Properties("src/Lib", environment, "ContinuousIntegrationBuild", "PublishRepositoryUrl"));
     }
 
-    /// <summary><c>ContinuousIntegrationBuild</c> on build servers detected by variables other than <c>CI</c>, and not on a lone <c>BUILD_ID</c>.</summary>
+    /// <summary>
+    /// <c>ContinuousIntegrationBuild</c> on build servers detected by variables other than <c>CI</c>, and not on a lone <c>BUILD_ID</c>.
+    /// </summary>
     [Test]
     public async Task ContinuousIntegrationBuildOnOtherServers()
     {
@@ -119,7 +127,9 @@ public sealed class SdkTests
         }
     }
 
-    /// <summary><c>RepositoryBranch</c> from each build server's variables, a pull request as <c>pr&lt;number&gt;</c>; the environment variable <c>RepositoryBranch</c> wins.</summary>
+    /// <summary>
+    /// <c>RepositoryBranch</c> from each build server's variables, a pull request as <c>pr&lt;number&gt;</c>; the environment variable <c>RepositoryBranch</c> wins.
+    /// </summary>
     [Test]
     public async Task RepositoryBranch()
     {
@@ -195,7 +205,9 @@ public sealed class SdkTests
         await Assert.That(output).Contains("error SEAL0001");
     }
 
-    /// <summary><c>NblUseSealant=false</c> in the project body removes Sealant: an open class builds without SEAL0001.</summary>
+    /// <summary>
+    /// <c>NblUseSealant=false</c> in the project body removes Sealant: an open class builds without SEAL0001.
+    /// </summary>
     [Test]
     public async Task SealantOff()
     {
@@ -263,7 +275,9 @@ public sealed class SdkTests
             .IsEquivalentTo(new SortedDictionary<string, string> { ["ILLinkTreatWarningsAsErrors"] = "true", ["IlcTreatWarningsAsErrors"] = "true" });
     }
 
-    /// <summary><c>NblAotWarningsAsErrors=false</c> in the project body: an AOT warning (IL3050) stays a warning, and ILLink and ILC keep their defaults.</summary>
+    /// <summary>
+    /// <c>NblAotWarningsAsErrors=false</c> in the project body: an AOT warning (IL3050) stays a warning, and ILLink and ILC keep their defaults.
+    /// </summary>
     [Test]
     public async Task AotErrorsOff()
     {

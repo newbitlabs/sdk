@@ -22,6 +22,11 @@
     <IlcTreatWarningsAsErrors Condition="'$(IlcTreatWarningsAsErrors)' == ''">true</IlcTreatWarningsAsErrors>
   </PropertyGroup>
 
+  <!-- Code-style rules off in the IDE too, through NewBitLabs.Sdk.globalconfig -->
+  <ItemGroup>
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)NewBitLabs.Sdk.globalconfig" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(NblAotWarningsAsErrors)' == 'true'">
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)NewBitLabs.Sdk.Aot.globalconfig" />
   </ItemGroup>
