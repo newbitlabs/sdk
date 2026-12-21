@@ -6,7 +6,9 @@ using Cake.Core.Annotations;
 
 namespace NewBitLabs.Cake;
 
-/// <summary>Aliases for repos building several packages.</summary>
+/// <summary>
+/// Aliases for repos building several packages.
+/// </summary>
 [CakeAliasCategory("Package")]
 public static class PackageAliases
 {

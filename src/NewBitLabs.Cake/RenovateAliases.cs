@@ -6,7 +6,9 @@ using Cake.Core.IO;
 
 namespace NewBitLabs.Cake;
 
-/// <summary>Aliases running Renovate.</summary>
+/// <summary>
+/// Aliases running Renovate.
+/// </summary>
 [CakeAliasCategory("Renovate")]
 public static class RenovateAliases
 {

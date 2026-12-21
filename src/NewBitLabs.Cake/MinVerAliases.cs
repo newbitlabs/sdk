@@ -7,7 +7,9 @@ using Cake.Core.IO;
 
 namespace NewBitLabs.Cake;
 
-/// <summary>Aliases running <c>minver-cli</c>.</summary>
+/// <summary>
+/// Aliases running <c>minver-cli</c>.
+/// </summary>
 [CakeAliasCategory("MinVer")]
 public static class MinVerAliases
 {

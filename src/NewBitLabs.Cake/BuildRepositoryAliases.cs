@@ -5,14 +5,18 @@ using Cake.Core.Annotations;
 
 namespace NewBitLabs.Cake;
 
-/// <summary>What the build server is building.</summary>
+/// <summary>
+/// What the build server is building.
+/// </summary>
 /// <param name="Provider">The build server, <see cref="BuildProvider.Local"/> outside one.</param>
 /// <param name="Tag">The tag of a tag build, e.g. <c>sdk-v1.2.3</c>; otherwise <see langword="null"/>.</param>
 /// <param name="Branch">The branch of a branch build, or the source branch of a pull request, e.g. <c>main</c>; otherwise <see langword="null"/>.</param>
 /// <param name="IsPullRequest"><see langword="true"/> for a pull (merge) request build.</param>
 public sealed record BuildRepository(BuildProvider Provider, string? Tag, string? Branch, bool IsPullRequest);
 
-/// <summary>Aliases reading the build server, independent of which one.</summary>
+/// <summary>
+/// Aliases reading the build server, independent of which one.
+/// </summary>
 [CakeAliasCategory("Build")]
 public static class BuildRepositoryAliases
 {

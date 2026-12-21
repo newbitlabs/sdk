@@ -2,7 +2,9 @@ using System.Text.RegularExpressions;
 
 namespace NewBitLabs.Cake;
 
-/// <summary>SemVer 2.0 pre-release identifiers, such as MinVer's default pre-release identifiers. No Cake dependency: unit tested on its own.</summary>
+/// <summary>
+/// SemVer 2.0 pre-release identifiers, such as MinVer's default pre-release identifiers. No Cake dependency: unit tested on its own.
+/// </summary>
 static partial class PreRelease
 {
     /// <summary>

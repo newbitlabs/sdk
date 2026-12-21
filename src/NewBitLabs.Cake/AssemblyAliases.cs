@@ -4,7 +4,9 @@ using Cake.Core.Annotations;
 
 namespace NewBitLabs.Cake;
 
-/// <summary>Aliases reading the build script's own assembly.</summary>
+/// <summary>
+/// Aliases reading the build script's own assembly.
+/// </summary>
 [CakeAliasCategory("Assembly")]
 public static class AssemblyAliases
 {

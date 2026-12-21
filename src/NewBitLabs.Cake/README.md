@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Cake)](https://www.nuget.org/packages/NewBitLabs.Cake)
 
-Cake aliases and task helpers for [Cake.Sdk](https://www.nuget.org/packages/Cake.Sdk) build scripts (`cake.cs`), loaded with `#:package`:
+NewBitLabs.Cake is a library for [Cake.Sdk](https://www.nuget.org/packages/Cake.Sdk) build scripts (`cake.cs`), loaded with `#:package`. It contains:
 
 - **Aliases** (compiled): the MinVer version of the repo, the `--package` and `--prerelease` arguments, the script's informational version, `npm` and Renovate runs.
 - **Task helpers** (source): ready-made tasks for the MinVer version, the publish version guard, NuGet push and Renovate.

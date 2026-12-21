@@ -6,7 +6,9 @@ using Cake.Core.IO;
 
 namespace NewBitLabs.Cake;
 
-/// <summary>Aliases running <c>npm</c>.</summary>
+/// <summary>
+/// Aliases running <c>npm</c>.
+/// </summary>
 [CakeAliasCategory("Npm")]
 public static class NpmAliases
 {
