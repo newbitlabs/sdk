@@ -1,9 +1,9 @@
 name: Publish
 on:
   push:
-    # {package}-vX.Y.Z; Cake fails an unknown package (no src/*.{package}) or a version other than the packed one
+    # {package}/vX.Y.Z; Cake fails an unknown package (no src/*.{package}) or a version other than the packed one
     tags:
-      - '*-v[0-9]+.[0-9]+.[0-9]+'
+      - '*/v[0-9]+.[0-9]+.[0-9]+'
   # Pre-release from any branch, e.g. to try a change in another repo before release
   workflow_dispatch:
     inputs:
@@ -45,7 +45,7 @@ jobs:
           PACKAGE: ${{ inputs.package }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
-            PACKAGE="${GITHUB_REF_NAME%-v*}"
+            PACKAGE="${GITHUB_REF_NAME%/v*}"
           fi
           echo "arguments=--package=$PACKAGE" >> "$GITHUB_OUTPUT"
 

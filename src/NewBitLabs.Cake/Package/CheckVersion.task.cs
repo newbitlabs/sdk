@@ -4,7 +4,7 @@ public static partial class Program
     /// Registers a task failing unless every package matching <paramref name="packages"/> has the version a publish should push.
     /// Tag build (<see cref="NewBitLabs.Cake.BuildRepositoryAliases.GetBuildRepository"/>): the tag name without <paramref name="tagPrefix"/>; a tag without that prefix fails.
     /// Any other build, local included: a pre-release version.
-    /// Use before the push when a repo tags several packages with their own prefixes (e.g. <c>cake-v</c>, <c>sdk-v</c>):
+    /// Use before the push when a repo tags several packages with their own prefixes (e.g. <c>cake/v</c>, <c>sdk/v</c>):
     /// a project whose <c>MinVerTagPrefix</c> does not match its tag packs <c>0.0.0-dev.N</c> instead of the tagged version.
     /// </summary>
     /// <remarks>Example: <c>dotnet cake.cs --target=check-version</c></remarks>

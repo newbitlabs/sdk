@@ -39,9 +39,9 @@ Each package has its own tag prefix; MinVer versions it from its tags. [publish.
 
 | Package | Tag |
 |---|---|
-| NewBitLabs.Cake | `cake-vX.Y.Z` |
-| NewBitLabs.Diagnostics | `diagnostics-vX.Y.Z` |
-| NewBitLabs.Primitives | `primitives-vX.Y.Z` |
-| NewBitLabs.Sdk | `sdk-vX.Y.Z` |
+| NewBitLabs.Cake | `cake/vX.Y.Z` |
+| NewBitLabs.Diagnostics | `diagnostics/vX.Y.Z` |
+| NewBitLabs.Primitives | `primitives/vX.Y.Z` |
+| NewBitLabs.Sdk | `sdk/vX.Y.Z` |
 
 A tag on `main` publishes `X.Y.Z`. A manual run publishes a pre-release of the chosen package from any branch, with the chosen pre-release identifiers (default `dev`), e.g. `1.2.4-dev.17.5` (run 17, 5 commits after the last tag) or `1.2.4-preview.17.5`.

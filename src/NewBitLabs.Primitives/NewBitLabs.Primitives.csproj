@@ -3,7 +3,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
-    <MinVerTagPrefix>primitives-v</MinVerTagPrefix>
+    <MinVerTagPrefix>primitives/v</MinVerTagPrefix>
     <PackageDescription>Core types for .NET apps: Result&lt;T&gt;, a value or a Problem; Option&lt;T&gt;, a value or None; and Problem, RFC 9457 problem details that serialize to JSON and record on OpenTelemetry spans</PackageDescription>
     <PackageTags>result;option;union;problem-details;primitives</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

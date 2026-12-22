@@ -21,8 +21,8 @@ if (VNext(target, package, Argument("increment", "minor")))
 }
 if (package is not null)
 {
-    Information("Package: {0}, Version: v{1}", package, MinVer(tagPrefix: $"{package}-v"));
-    var minVer = AddMinVerTask(tagPrefix: $"{package}-v");
+    Information("Package: {0}, Version: v{1}", package, MinVer(tagPrefix: $"{package}/v"));
+    var minVer = AddMinVerTask(tagPrefix: $"{package}/v");
 }
 
 var renovate = AddRenovateTask();
@@ -74,7 +74,7 @@ var pullRequest = Task("Pull-Request")
     .IsDependentOn(test);
 
 var checkVersion = AddCheckVersionTask(
-        tagPrefix: package is null ? "v" : $"{package.ToLowerInvariant()}-v"
+        tagPrefix: package is null ? "v" : $"{package.ToLowerInvariant()}/v"
     )
     .IsDependentOn(pack);
 

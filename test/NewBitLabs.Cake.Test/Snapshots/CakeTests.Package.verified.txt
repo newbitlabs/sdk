@@ -6,7 +6,7 @@
     _rels/.rels,
     build/NewBitLabs.Cake.targets,
     build/Tasks/MinVer/MinVer.task.cs,
-    build/Tasks/NuGet/NuGetPush.task.cs,
+    build/Tasks/NuGet/NugetPush.task.cs,
     build/Tasks/NuGet/Nuspec.task.cs,
     build/Tasks/Package/CheckVersion.task.cs,
     build/Tasks/Renovate/Renovate.task.cs,

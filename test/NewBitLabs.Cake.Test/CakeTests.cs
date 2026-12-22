@@ -40,14 +40,14 @@ public sealed partial class CakeTests
     {
         using var repo = Fixture.Create("Repo");
         repo.Git("tag", "v1.2.3");
-        repo.Git("tag", "sdk-v2.0.0");
+        repo.Git("tag", "sdk/v2.0.0");
         repo.Git("commit", "-q", "--allow-empty", "-m", "next");
 
         var plain = Cake(repo, "--target=vnext");
         var sdk = Cake(repo, "--target=VNext", "--package=Sdk", "--increment=minor");
 
         await Assert.That(plain).Contains("VNext: v1.2.4-dev.1");
-        await Assert.That(sdk).Contains("VNext: sdk-v2.1.0-dev.1");
+        await Assert.That(sdk).Contains("VNext: sdk/v2.1.0-dev.1");
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public sealed partial class CakeTests
 
         await Assert.That(CheckVersion(repo, "1.2.3", "v1.2.3")).Contains("Versions: Lib 1.2.3");
         await Assert.That(CheckVersion(repo, "0.0.0-dev.1", "v1.2.3")).Contains("Tag v1.2.3 expects version 1.2.3, packed: Lib 0.0.0-dev.1");
-        await Assert.That(CheckVersion(repo, "1.2.3", "sdk-v1.2.3")).Contains("Tag sdk-v1.2.3 does not start with v");
+        await Assert.That(CheckVersion(repo, "1.2.3", "sdk/v1.2.3")).Contains("Tag sdk/v1.2.3 does not start with v");
         await Assert.That(CheckVersion(repo, "1.2.4-dev.1", null)).Contains("Versions: Lib 1.2.4-dev.1");
         await Assert.That(CheckVersion(repo, "1.2.3", null, new() { ["TF_BUILD"] = "True", ["BUILD_SOURCEBRANCH"] = "refs/tags/v1.2.3" })).Contains("Versions: Lib 1.2.3");
         await Assert.That(CheckVersion(repo, "1.2.3", null)).Contains("Only pre-releases are published outside a tag run, packed release versions: Lib 1.2.3. MinVer packs X.Y.Z on a commit with the package's X.Y.Z tag");
@@ -107,15 +107,15 @@ public sealed partial class CakeTests
         (Dictionary<string, string> Environment, string Expected)[] cases =
         [
             ([], "Provider = Local, Tag = , Branch = , IsPullRequest = False"),
-            (new(gitHub) { ["GITHUB_REF_TYPE"] = "tag", ["GITHUB_REF_NAME"] = "sdk-v1.2.3" }, "Provider = GitHubActions, Tag = sdk-v1.2.3, Branch = , IsPullRequest = False"),
+            (new(gitHub) { ["GITHUB_REF_TYPE"] = "tag", ["GITHUB_REF_NAME"] = "sdk/v1.2.3" }, "Provider = GitHubActions, Tag = sdk/v1.2.3, Branch = , IsPullRequest = False"),
             (new(gitHub) { ["GITHUB_REF_TYPE"] = "branch", ["GITHUB_REF_NAME"] = "main" }, "Provider = GitHubActions, Tag = , Branch = main, IsPullRequest = False"),
             (new(gitHub) { ["GITHUB_REF_TYPE"] = "branch", ["GITHUB_REF_NAME"] = "12/merge", ["GITHUB_HEAD_REF"] = "feature", ["GITHUB_EVENT_NAME"] = "pull_request" },
                 "Provider = GitHubActions, Tag = , Branch = feature, IsPullRequest = True"),
-            (new(azure) { ["BUILD_SOURCEBRANCH"] = "refs/tags/sdk-v1.2.3" }, "Provider = AzurePipelines, Tag = sdk-v1.2.3, Branch = , IsPullRequest = False"),
+            (new(azure) { ["BUILD_SOURCEBRANCH"] = "refs/tags/sdk/v1.2.3" }, "Provider = AzurePipelines, Tag = sdk/v1.2.3, Branch = , IsPullRequest = False"),
             (new(azure) { ["BUILD_SOURCEBRANCH"] = "refs/heads/main" }, "Provider = AzurePipelines, Tag = , Branch = main, IsPullRequest = False"),
             (new(azure) { ["BUILD_SOURCEBRANCH"] = "refs/pull/12/merge", ["SYSTEM_PULLREQUEST_PULLREQUESTID"] = "12", ["SYSTEM_PULLREQUEST_SOURCEBRANCH"] = "refs/heads/feature" },
                 "Provider = AzurePipelines, Tag = , Branch = feature, IsPullRequest = True"),
-            (new(gitLab) { ["CI_COMMIT_TAG"] = "sdk-v1.2.3", ["CI_COMMIT_REF_NAME"] = "sdk-v1.2.3" }, "Provider = GitLabCI, Tag = sdk-v1.2.3, Branch = , IsPullRequest = False"),
+            (new(gitLab) { ["CI_COMMIT_TAG"] = "sdk/v1.2.3", ["CI_COMMIT_REF_NAME"] = "sdk/v1.2.3" }, "Provider = GitLabCI, Tag = sdk/v1.2.3, Branch = , IsPullRequest = False"),
             (new(gitLab) { ["CI_COMMIT_REF_NAME"] = "main" }, "Provider = GitLabCI, Tag = , Branch = main, IsPullRequest = False"),
             (new(gitLab) { ["CI_COMMIT_REF_NAME"] = "feature", ["CI_MERGE_REQUEST_ID"] = "5", ["CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"] = "feature" },
                 "Provider = GitLabCI, Tag = , Branch = feature, IsPullRequest = True"),

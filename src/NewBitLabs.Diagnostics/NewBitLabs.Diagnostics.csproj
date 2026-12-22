@@ -3,7 +3,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
-    <MinVerTagPrefix>diagnostics-v</MinVerTagPrefix>
+    <MinVerTagPrefix>diagnostics/v</MinVerTagPrefix>
     <PackageDescription>Tracing, metrics and logging for .NET apps: a type's ActivitySource, Meter and ILogger behind static members, with helpers for spans, typed tags, links and status, and a log method per level</PackageDescription>
     <PackageTags>diagnostics;opentelemetry;tracing;metrics;logging;activitysource</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

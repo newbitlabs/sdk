@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <IsPackable>true</IsPackable>
-    <MinVerTagPrefix>cake-v</MinVerTagPrefix>
+    <MinVerTagPrefix>cake/v</MinVerTagPrefix>
     <PackageDescription>Cake aliases (e.g. MinVer, Npm, Renovate) and task helpers for Cake.Sdk build scripts</PackageDescription>
     <PackageTags>cake;cake-addin;cake-sdk;minver;renovate</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

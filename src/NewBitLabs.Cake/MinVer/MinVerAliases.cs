@@ -46,7 +46,7 @@ public static class MinVerAliases
 
     /// <summary>
     /// When <paramref name="target"/> is <c>vnext</c>, case ignored, logs the <see cref="MinVer"/> version with its tag prefix,
-    /// e.g. <c>VNext: sdk-v1.2.4-dev.3</c> for <paramref name="package"/> <c>Sdk</c>, or <c>VNext: v1.2.4-dev.3</c> without one,
+    /// e.g. <c>VNext: sdk/v1.2.4-dev.3</c> for <paramref name="package"/> <c>Sdk</c>, or <c>VNext: v1.2.4-dev.3</c> without one,
     /// and returns <see langword="true"/>; otherwise returns <see langword="false"/>.
     /// </summary>
     /// <remarks>
@@ -66,7 +66,7 @@ public static class MinVerAliases
             return false;
         }
 
-        var tagPrefix = package is null ? "v" : $"{package.ToLowerInvariant()}-v";
+        var tagPrefix = package is null ? "v" : $"{package.ToLowerInvariant()}/v";
         context.Information("VNext: {0}{1}", tagPrefix, context.MinVer(tagPrefix, autoIncrement));
         return true;
     }
