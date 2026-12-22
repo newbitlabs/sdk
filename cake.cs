@@ -15,6 +15,10 @@ var package = ApplyPackageArgument(buildSettings);
 var samples = HasArgument("samples");
 ApplyPreReleaseArgument(buildSettings);
 
+if (VNext(target, package, Argument("increment", "patch")))
+{
+    return;
+}
 if (package is not null)
 {
     Information("Package: {0}, Version: v{1}", package, MinVer(tagPrefix: $"{package}-v"));
