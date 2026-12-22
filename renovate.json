@@ -71,7 +71,7 @@
     {
       "customType": "regex",
       "description": "minver-cli run by the MinVer alias",
-      "managerFilePatterns": ["/^src/NewBitLabs\\.Cake/MinVerAliases\\.cs$/"],
+      "managerFilePatterns": ["/^src/NewBitLabs\\.Cake/MinVer/MinVerAliases\\.cs$/"],
       "matchStrings": ["\"(?<depName>minver-cli)@(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "nuget",
       "versioningTemplate": "semver"
@@ -79,7 +79,7 @@
     {
       "customType": "regex",
       "description": "renovate run by the Renovate alias",
-      "managerFilePatterns": ["/^src/NewBitLabs\\.Cake/RenovateAliases\\.cs$/"],
+      "managerFilePatterns": ["/^src/NewBitLabs\\.Cake/Renovate/RenovateAliases\\.cs$/"],
       "matchStrings": ["\"(?<depName>renovate)@(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "npm"
     }

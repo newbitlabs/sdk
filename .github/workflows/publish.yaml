@@ -38,7 +38,7 @@ jobs:
       - name: Enforce Tag on Main
         uses: newbitlabs/actions/enforce-tag-on-branch@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
 
-      # --package (matched ignoring case): the tag prefix, e.g. cake for cake-v1.2.3, or the chosen package
+      # --package (matched ignoring case): the tag prefix, e.g. cake for cake/v1.2.3, or the chosen package
       - name: Package
         id: package
         env:

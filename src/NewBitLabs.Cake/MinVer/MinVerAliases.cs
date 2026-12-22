@@ -45,8 +45,9 @@ public static class MinVerAliases
     }
 
     /// <summary>
-    /// When <paramref name="target"/> is <c>vnext</c>, case ignored, logs the <see cref="MinVer"/> version with its tag prefix,
-    /// e.g. <c>VNext: sdk/v1.2.4-dev.3</c> for <paramref name="package"/> <c>Sdk</c>, or <c>VNext: v1.2.4-dev.3</c> without one,
+    /// When <paramref name="target"/> is <c>vnext</c>, case ignored, logs the <see cref="MinVer"/> version with its tag prefix:
+    /// <c>{package}/v</c>, <paramref name="package"/> lowercased, or <c>v</c> without one;
+    /// e.g. <c>VNext: sdk/v1.2.4-dev.3</c> for <paramref name="package"/> <c>Sdk</c>,
     /// and returns <see langword="true"/>; otherwise returns <see langword="false"/>.
     /// </summary>
     /// <remarks>
