@@ -33,6 +33,24 @@ public sealed partial class CakeTests
     }
 
     /// <summary>
+    /// <c>VNext</c> on the <c>vnext</c> target, case ignored: the MinVer version with the default tag prefix, or a package's in lowercase with its increment.
+    /// </summary>
+    [Test]
+    public async Task VNext()
+    {
+        using var repo = Fixture.Create("Repo");
+        repo.Git("tag", "v1.2.3");
+        repo.Git("tag", "sdk-v2.0.0");
+        repo.Git("commit", "-q", "--allow-empty", "-m", "next");
+
+        var plain = Cake(repo, "--target=vnext");
+        var sdk = Cake(repo, "--target=VNext", "--package=Sdk", "--increment=minor");
+
+        await Assert.That(plain).Contains("VNext: v1.2.4-dev.1");
+        await Assert.That(sdk).Contains("VNext: sdk-v2.1.0-dev.1");
+    }
+
+    /// <summary>
     /// <c>Check-Version</c> with default tag prefix <c>v</c>, on GitHub Actions and Azure Pipelines tag runs and other runs.
     /// </summary>
     [Test]

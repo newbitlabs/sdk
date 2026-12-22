@@ -1,4 +1,5 @@
 using Cake.Common;
+using Cake.Common.Diagnostics;
 using Cake.Common.Tools.DotNet;
 using Cake.Common.Tools.DotNet.MSBuild;
 using Cake.Core;
@@ -37,6 +38,33 @@ public static class MinVerAliases
 
         return output.LastOrDefault()?.Trim()
             ?? throw new CakeException("minver-cli printed no version");
+    }
+
+    /// <summary>
+    /// When <paramref name="target"/> is <c>vnext</c>, case ignored, logs the <see cref="MinVer"/> version with its tag prefix,
+    /// e.g. <c>VNext: sdk-v1.2.4-dev.3</c> for <paramref name="package"/> <c>Sdk</c>, or <c>VNext: v1.2.4-dev.3</c> without one,
+    /// and returns <see langword="true"/>; otherwise returns <see langword="false"/>.
+    /// </summary>
+    /// <remarks>
+    /// Example: the script ends before <c>RunTarget</c>, so the line is all it prints:
+    /// <code>
+    /// if (VNext(target, package, Argument("increment", "patch")))
+    /// {
+    ///     return;
+    /// }
+    /// </code>
+    /// </remarks>
+    [CakeMethodAlias]
+    public static bool VNext(this ICakeContext context, string target, string? package = null, string autoIncrement = "patch")
+    {
+        if (!string.Equals(target, "vnext", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var tagPrefix = package is null ? "v" : $"{package.ToLowerInvariant()}-v";
+        context.Information("VNext: {0}{1}", tagPrefix, context.MinVer(tagPrefix, autoIncrement));
+        return true;
     }
 
     /// <summary>

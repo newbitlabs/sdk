@@ -3,6 +3,10 @@
 #:package NewBitLabs.Cake@{Version:NewBitLabs.Cake}
 
 var target = Argument<string>("target");
+if (VNext(target, Argument<string?>("package", null), Argument("increment", "patch")))
+{
+    return;
+}
 
 // Source helpers, compiled into this script's Program
 AddMinVerTask();

@@ -4,7 +4,7 @@
 
 NewBitLabs.Cake is a library for [Cake.Sdk](https://www.nuget.org/packages/Cake.Sdk) build scripts (`cake.cs`), loaded with `#:package`. It contains:
 
-- **Aliases** (compiled): the MinVer version of the repo, the `--package` and `--prerelease` arguments, the script's informational version, `npm` and Renovate runs.
+- **Aliases** (compiled): the MinVer version of the repo, alone for a `vnext` target, the `--package` and `--prerelease` arguments, the script's informational version, `npm` and Renovate runs.
 - **Task helpers** (source): ready-made tasks for the MinVer version, the publish version guard, NuGet push and Renovate.
 
 ```csharp
@@ -30,6 +30,7 @@ Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix 
 | Alias | Runs |
 |---|---|
 | `MinVer(tagPrefix, autoIncrement, defaultPreReleaseIdentifiers)` | `minver-cli` via `dotnet tool exec`; returns the current version, e.g. `1.2.4-dev.3` |
+| `VNext(target, package, autoIncrement)` | When `target` is `vnext` (case ignored), logs the `MinVer` version with its tag prefix, e.g. `VNext: sdk-v1.2.4-dev.3` for package `Sdk`, `VNext: v1.2.4-dev.3` without one, and returns `true`; else `false`. A script returns on `true`, before `RunTarget` |
 | `ApplyPackageArgument(settings)` | Reads `--package` in the spelling of its folder `src/*.<package>`, matched ignoring case (e.g. `Sdk` for `--package=sdk`), or `null`; fails unless such a folder exists; sets it as the MSBuild property `Package` on `settings`. For repos selecting one of several packages |
 | `RequirePackageArgument(settings)` | As `ApplyPackageArgument`, but fails when `--package` is not given; never `null` |
 | `ApplyPreReleaseArgument(settings)` | Reads `--prerelease`, else `PRERELEASE`, else `MinVerDefaultPreReleaseIdentifiers` (environment variables, names matched ignoring case like MSBuild properties), lowercased, or `null`; fails unless SemVer pre-release identifiers (e.g. `preview`, `rc.1`) or when `MinVerDefaultPreReleaseIdentifiers` differs; sets it as the MSBuild property `MinVerDefaultPreReleaseIdentifiers` on `settings`. MinVer appends the commit height, e.g. `1.2.4-preview.5` |
