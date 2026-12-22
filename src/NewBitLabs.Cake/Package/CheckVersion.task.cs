@@ -1,6 +1,3 @@
-using System.IO.Compression;
-using System.Xml.Linq;
-
 public static partial class Program
 {
     /// <summary>
@@ -39,15 +36,6 @@ public static partial class Program
 
                 Information("Versions: {0}", Format(found));
             });
-
-        static (string Id, string Version) ReadNuspec(FilePath package)
-        {
-            using var archive = ZipFile.OpenRead(package.FullPath);
-            using var stream = archive.Entries.Single(entry => entry.FullName.EndsWith(".nuspec", StringComparison.Ordinal) && !entry.FullName.Contains('/')).Open();
-            var metadata = XDocument.Load(stream).Root!.Elements().Single(element => element.Name.LocalName == "metadata");
-            string Value(string element) => metadata.Elements().Single(child => child.Name.LocalName == element).Value;
-            return (Value("id"), Value("version"));
-        }
 
         static string Format(IEnumerable<(string Id, string Version)> found) =>
             string.Join(", ", found.Select(package => $"{package.Id} {package.Version}"));

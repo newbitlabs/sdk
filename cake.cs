@@ -2,7 +2,7 @@
 #:sdk Cake.Sdk
 #:property TargetFramework=net11.0
 #:project src/NewBitLabs.Cake
-#:property IncludeAdditionalFiles=src/NewBitLabs.Cake/Tasks/*.cs
+#:property IncludeAdditionalFiles=src/NewBitLabs.Cake/**/*.task.cs
 
 var rootProject = "cake.proj";
 var srcProject = "src/dirs.proj";

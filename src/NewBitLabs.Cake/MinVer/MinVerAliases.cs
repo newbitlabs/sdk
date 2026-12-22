@@ -24,10 +24,14 @@ public static class MinVerAliases
     public static string MinVer(this ICakeContext context, string tagPrefix = "v", string autoIncrement = "patch", string defaultPreReleaseIdentifiers = "dev")
     {
         var args = new ProcessArgumentBuilder()
-            .Append("--tag-prefix").Append(tagPrefix)
-            .Append("--auto-increment").Append(autoIncrement)
-            .Append("--default-pre-release-identifiers").Append(defaultPreReleaseIdentifiers)
-            .Append("--verbosity").Append("error");
+            .Append("--tag-prefix")
+            .Append(tagPrefix)
+            .Append("--auto-increment")
+            .Append(autoIncrement)
+            .Append("--default-pre-release-identifiers")
+            .Append(defaultPreReleaseIdentifiers)
+            .Append("--verbosity")
+            .Append("error");
 
         var output = Enumerable.Empty<string>();
         context.DotNetToolExecute("minver-cli@8.0.0", args, new()

@@ -47,7 +47,9 @@ Source files compiled into the script's `Program`, only in a Cake.Sdk app (a pro
 |---|---|---|
 | `AddMinVerTask(name, tagPrefix)` | Logs the `MinVer` version | `--increment=patch\|minor\|major` |
 | `AddCheckVersionTask(name, packages, tagPrefix)` | Fails unless every package has the tag's version without `tagPrefix` (a tag build, from `GetBuildRepository`) or a pre-release version (any other build). For repos tagging several packages with their own prefixes | The build server's variables |
-| `AddNugetPushTask(name, packages)` | `dotnet nuget push` | `--nuget-source` or `NUGET_SOURCE`; `NUGET_API_KEY` |
+| `AddNugetPushTask(name, packages)` | `dotnet nuget push`; on GitHub Actions, a step summary of each package and version, linked to its page when the feed's service index has a `PackageDetailsUriTemplate` (nuget.org does), the ref and the commit | `--nuget-source` or `NUGET_SOURCE`; `NUGET_API_KEY` |
 | `AddRenovateTask(name)` | Renovate | `--repository`, `--platform` or `RENOVATE_PLATFORM`, `--dry-run`; `RENOVATE_TOKEN` |
+
+A `.task.cs` file extends `public static partial class Program`, in its feature's folder next to the aliases it calls: a `<Name>.task.cs` adding `Add<Name>Task`, or a private helper the tasks share. Files ending in `.task.cs` are packed into `build/Tasks/`, keeping their folders, and never compiled into the library.
 
 Requires .NET 11.

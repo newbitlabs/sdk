@@ -1,6 +1,6 @@
 <Project>
   <!-- Task helpers: compiled only with Cake.Generator (Cake.Sdk), which generates the Program members they call -->
   <ItemGroup Condition="'@(PackageReference->WithMetadataValue('Identity', 'Cake.Generator'))' != ''">
-    <Compile Include="$(MSBuildThisFileDirectory)Tasks/*.cs" Link="NewBitLabs.Cake/%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tasks/**/*.cs" Link="NewBitLabs.Cake/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -222,6 +222,51 @@ public sealed partial class CakeTests
     }
 
     /// <summary>
+    /// <c>Nuget-Push</c> to a folder feed on a GitHub Actions tag run: the package pushed and a step summary with its version, the tag and the commit.
+    /// </summary>
+    [Test]
+    public async Task NugetPushTaskSummary()
+    {
+        using var repo = Fixture.Create("Repo");
+        Directory.CreateDirectory(repo.Resolve("packages"));
+        using (var archive = ZipFile.Open(repo.Resolve("packages/Lib.1.2.3.nupkg"), ZipArchiveMode.Create))
+        using (var nuspec = new StreamWriter(archive.CreateEntry("Lib.nuspec").Open()))
+        {
+            nuspec.Write("""<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd"><metadata><id>Lib</id><version>1.2.3</version><authors>New Bit Labs</authors><description>Lib</description></metadata></package>""");
+        }
+
+        var feed = Directory.CreateDirectory(repo.Resolve("feed")).FullName;
+        var summary = repo.Resolve("summary.md");
+        var sha = new string('a', 40);
+        var gitHub = new Dictionary<string, string>
+        {
+            ["GITHUB_ACTIONS"] = "true",
+            ["GITHUB_STEP_SUMMARY"] = summary,
+            ["GITHUB_SERVER_URL"] = "https://github.com",
+            ["GITHUB_REPOSITORY"] = "newbitlabs/lib",
+            ["GITHUB_REF_TYPE"] = "tag",
+            ["GITHUB_REF_NAME"] = "v1.2.3",
+            ["GITHUB_SHA"] = sha,
+            ["NUGET_SOURCE"] = feed,
+            ["NUGET_API_KEY"] = "key",
+        };
+
+        Cake(repo, gitHub, "--target=nuget-push");
+
+        await Assert.That(Directory.EnumerateFiles(feed, "*.nupkg", SearchOption.AllDirectories)).IsNotEmpty();
+        await Assert.That(File.ReadAllText(summary).ReplaceLineEndings("\n")).IsEqualTo($"""
+            ### 📦 NuGet packages: 1 pushed
+
+            | Package | Version | Feed |
+            |---|---|---|
+            | Lib | `1.2.3` | `{feed}` |
+
+            Tag [v1.2.3](https://github.com/newbitlabs/lib/tree/v1.2.3) · commit [aaaaaaa](https://github.com/newbitlabs/lib/commit/{sha})
+
+            """.ReplaceLineEndings("\n"));
+    }
+
+    /// <summary>
     /// Runs the fixture's <c>cake.cs</c>; output without ANSI colors.
     /// </summary>
     static string Cake(Fixture repo, params string[] arguments) => Cake(repo, new Dictionary<string, string>(), arguments);

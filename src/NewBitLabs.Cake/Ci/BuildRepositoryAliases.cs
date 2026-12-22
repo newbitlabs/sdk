@@ -17,7 +17,7 @@ public sealed record BuildRepository(BuildProvider Provider, string? Tag, string
 /// <summary>
 /// Aliases reading the build server, independent of which one.
 /// </summary>
-[CakeAliasCategory("Build")]
+[CakeAliasCategory("Ci")]
 public static class BuildRepositoryAliases
 {
     /// <summary>

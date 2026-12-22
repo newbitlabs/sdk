@@ -16,13 +16,13 @@
   </ItemGroup>
 
   <!--
-    Task helpers extend the script's `partial class Program` (Task, Argument, ...) that Cake.Generator generates in a Cake.Sdk app:
-    packed as source with build/NewBitLabs.Cake.targets, which compiles them only there; never compiled here.
+    Task helpers (*.task.cs) extend the script's `partial class Program` (Task, Argument, ...) that Cake.Generator generates in a Cake.Sdk app:
+    packed as source into build/Tasks/, keeping their folders, with NewBitLabs.Cake.targets, which compiles them only there; never compiled here.
   -->
   <ItemGroup>
-    <Compile Remove="Tasks/**" />
-    <None Remove="Tasks/**" />
-    <None Include="Tasks/*.cs" Pack="true" PackagePath="build/Tasks/" />
-    <None Include="build/NewBitLabs.Cake.targets" Pack="true" PackagePath="build/" />
+    <Compile Remove="**/*.task.cs" />
+    <None Remove="**/*.task.cs" />
+    <None Include="**/*.task.cs" Pack="true" PackagePath="build/Tasks/" />
+    <None Include="NewBitLabs.Cake.targets" Pack="true" PackagePath="build/" />
   </ItemGroup>
 </Project>
