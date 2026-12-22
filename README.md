@@ -1,31 +1,28 @@
 # SDK
 
-The New Bit Labs software development kit: shared build tooling for .NET repos, published as NuGet packages. A repo pins them once and gets the same build, packaging, versioning and release setup as every other New Bit Labs repo; libraries add runtime packages such as NewBitLabs.Diagnostics and NewBitLabs.Primitives.
+Shared build tooling and application logic for .NET repos.
+- Reusalbe build, packaging, versioning and release setup using cake and msbuild sdk.
+- Packages such as Diagnostics (Traces, Metric, Logs) and Primitives (Result, None etc.)
 
 | Package | Version | What it does | README |
 |---|---|---|---|
 | NewBitLabs.Cake | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Cake)](https://www.nuget.org/packages/NewBitLabs.Cake) | Aliases and task helpers for a repo's Cake.Sdk build script (`cake.cs`): MinVer versions, a publish version guard, NuGet push, Renovate, npm | [Usage](src/NewBitLabs.Cake/README.md) |
 | NewBitLabs.Diagnostics | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Diagnostics)](https://www.nuget.org/packages/NewBitLabs.Diagnostics) | Trace, metric and log sources for a type: an `ActivitySource`, a `Meter` and a logger behind static members, with span, tag and interpolated log helpers | [Usage](src/NewBitLabs.Diagnostics/README.md) |
-| NewBitLabs.Primitives | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Primitives)](https://www.nuget.org/packages/NewBitLabs.Primitives) | `Result<T>`, a union of `Some<T>` and `Problem`, with creation and chaining helpers, and `Option<T>`, a union of `Some<T>` and `None`, both with JSON support, plus `Problem` (RFC 9457 problem details) with span and metric recording and `ProblemException` | [Usage](src/NewBitLabs.Primitives/README.md) |
-| NewBitLabs.Sdk | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Sdk)](https://www.nuget.org/packages/NewBitLabs.Sdk) | MSBuild SDK for a repo's `Directory.Build.props`: compiler defaults, artifacts layout, central package management, MinVer versioning, symbols and Source Link, and package and app metadata (license, URLs, copyright, description, readme, icon) from a few repo values | [Usage](src/NewBitLabs.Sdk/README.md) |
-
-Each package README has its usage.
+| NewBitLabs.Primitives | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Primitives)](https://www.nuget.org/packages/NewBitLabs.Primitives) | `Result<T>` and `Option<T>` unions with creation/chaining helpers and JSON support. A `None` type and a  `Problem` (RFC 9457 problem details) with span and metric recording | [Usage](src/NewBitLabs.Primitives/README.md) |
+| NewBitLabs.Sdk | [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Sdk)](https://www.nuget.org/packages/NewBitLabs.Sdk) | MSBuild SDK for a repo's `Directory.Build.props`: compiler defaults, artifacts layout, central package management, MinVer versioning, symbols and Source Link, package and app metadata (license, URLs, copyright, description, readme, icon) from a few repo values | [Usage](src/NewBitLabs.Sdk/README.md) |
 
 ## Repository
 
 | Path | Contents |
 |---|---|
-| `src/NewBitLabs.Cake` | Cake aliases (compiled) and task helpers (`Tasks/`, packed as source) |
-| `src/NewBitLabs.Diagnostics` | Trace, metric and log sources |
-| `src/NewBitLabs.Primitives` | `Result<T>`, `Option<T>`, `Problem` |
-| `src/NewBitLabs.Sdk` | MSBuild SDK: `Sdk/Sdk.props`, `Sdk/NewBitLabs.Sdk.targets` |
-| `test/` | TUnit tests: fixture repos built against the packed packages, with Verify snapshots, for Cake and Sdk; unit tests for Diagnostics and Primitives |
-| `sample/` | Console apps using Diagnostics and Primitives, referenced by project |
-| `cake.cs` | This repo's build: restore, build, pack, test, publish |
-
-This repo builds with its own SDK source: the root `Directory.Build.props` imports `src/NewBitLabs.Sdk/Sdk/Sdk.props` by path.
+| `src/` | All projects that are published. |
+| `test/` | TUnit tests. Fixture repos built against the packed packages, with Verify snapshots |
+| `sample/` | Console apps using the libraries |
+| `cake.cs` | This repo's build file (restore, build, pack, test, publish) |
 
 ## Build
+
+This repo builds with its own SDK source: the root `Directory.Build.props` imports `src/NewBitLabs.Sdk/Sdk/Sdk.props` by path.
 
 ```shell
 dotnet cake.cs --target=pull-request [--package=Cake|Diagnostics|Primitives|Sdk] [--samples]
