@@ -15,13 +15,13 @@ var package = ApplyPackageArgument(buildSettings);
 var samples = HasArgument("samples");
 ApplyPreReleaseArgument(buildSettings);
 
-Information("Version: v{0}", GetInformationalVersion());
+if (package is not null)
+{
+    Information("Package: {0}, Version: v{1}", package, MinVer(tagPrefix: $"{package}-v"));
+    var minVer = AddMinVerTask(tagPrefix: $"{package}-v");
+}
 
 var renovate = AddRenovateTask();
-var minVerCake = AddMinVerTask("MinVer-Cake", "cake-v");
-var minVerDiagnostics = AddMinVerTask("MinVer-Diagnostics", "diagnostics-v");
-var minVerPrimitives = AddMinVerTask("MinVer-Primitives", "primitives-v");
-var minVerSdk = AddMinVerTask("MinVer-Sdk", "sdk-v");
 
 var restore = Task("Restore")
     .Does(() => DotNetRestore(rootProject, new()
