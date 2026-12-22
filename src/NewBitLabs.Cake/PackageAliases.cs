@@ -34,11 +34,20 @@ public static class PackageAliases
     public static string? ApplyPackageArgument(this ICakeContext context, DotNetMSBuildSettings settings)
     {
         var package = context.Argument<string?>("package", null);
-        if (package is null)
-        {
-            return null;
-        }
+        return package is null ? null : Apply(context, settings, package);
+    }
 
+    /// <summary>
+    /// The <c>--package</c> argument as <see cref="ApplyPackageArgument"/> reads and sets it; throws when it is not given.
+    /// </summary>
+    [CakeMethodAlias]
+    public static string RequirePackageArgument(this ICakeContext context, DotNetMSBuildSettings settings)
+    {
+        return Apply(context, settings, context.Argument<string>("package"));
+    }
+
+    private static string Apply(ICakeContext context, DotNetMSBuildSettings settings, string package)
+    {
         var folder = context.GetDirectories("src/*")
             .Select(directory => directory.GetDirectoryName())
             .FirstOrDefault(name => name.EndsWith($".{package}", StringComparison.OrdinalIgnoreCase))

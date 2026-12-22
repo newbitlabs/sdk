@@ -31,6 +31,7 @@ Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix 
 |---|---|
 | `MinVer(tagPrefix, autoIncrement, defaultPreReleaseIdentifiers)` | `minver-cli` via `dotnet tool exec`; returns the current version, e.g. `1.2.4-dev.3` |
 | `ApplyPackageArgument(settings)` | Reads `--package` in the spelling of its folder `src/*.<package>`, matched ignoring case (e.g. `Sdk` for `--package=sdk`), or `null`; fails unless such a folder exists; sets it as the MSBuild property `Package` on `settings`. For repos selecting one of several packages |
+| `RequirePackageArgument(settings)` | As `ApplyPackageArgument`, but fails when `--package` is not given; never `null` |
 | `ApplyPreReleaseArgument(settings)` | Reads `--prerelease`, else `PRERELEASE`, else `MinVerDefaultPreReleaseIdentifiers` (environment variables, names matched ignoring case like MSBuild properties), lowercased, or `null`; fails unless SemVer pre-release identifiers (e.g. `preview`, `rc.1`) or when `MinVerDefaultPreReleaseIdentifiers` differs; sets it as the MSBuild property `MinVerDefaultPreReleaseIdentifiers` on `settings`. MinVer appends the commit height, e.g. `1.2.4-preview.5` |
 | `GetBuildRepository()` | The build server, the tag or branch it builds (a pull request's source branch) and whether it is a pull request, from GitHub Actions, Azure Pipelines or GitLab CI variables; no tag or branch on any other server or locally |
 | `GetInformationalVersion()` | The build script's `AssemblyInformationalVersionAttribute`, e.g. `1.2.4-dev.3+<commit>` with MinVer |

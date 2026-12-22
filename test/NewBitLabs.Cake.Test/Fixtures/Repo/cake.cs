@@ -25,6 +25,13 @@ Task("Package").Does(() =>
     Information("Property: {0}", settings.Properties.TryGetValue("Package", out var values) ? string.Join(";", values) : "none");
 });
 
+Task("RequirePackage").Does(() =>
+{
+    var settings = new DotNetMSBuildSettings();
+    Information("Package: {0}", RequirePackageArgument(settings));
+    Information("Property: {0}", string.Join(";", settings.Properties["Package"]));
+});
+
 Task("PreRelease").Does(() =>
 {
     var settings = new DotNetMSBuildSettings();

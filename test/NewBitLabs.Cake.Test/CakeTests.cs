@@ -134,6 +134,23 @@ public sealed partial class CakeTests
     }
 
     /// <summary>
+    /// <c>RequirePackageArgument</c>: the package and its <c>Package</c> property as <c>ApplyPackageArgument</c> sets them; fails without <c>--package</c>.
+    /// </summary>
+    [Test]
+    public async Task RequirePackageArgument()
+    {
+        using var repo = Fixture.Create("Repo");
+        Directory.CreateDirectory(repo.Resolve("src/Repo.Sdk"));
+        var none = new Dictionary<string, string>();
+
+        var sdk = Cake(repo, "--target=requirepackage", "--package=sdk");
+
+        await Assert.That(sdk).Contains("Package: Sdk");
+        await Assert.That(sdk).Contains("Property: Sdk");
+        await Assert.That(CakeOrFailure(repo, none, "--target=requirepackage")).Contains("Argument 'package' was not set");
+    }
+
+    /// <summary>
     /// <c>ApplyPreReleaseArgument</c> and the <c>MinVerDefaultPreReleaseIdentifiers</c> property it sets: none, the argument,
     /// <c>PRERELEASE</c>, <c>MinVerDefaultPreReleaseIdentifiers</c> alone, both agreeing or not, an invalid value.
     /// Environment variable names in other casings: they match ignoring case on every OS, as MSBuild property names do.
