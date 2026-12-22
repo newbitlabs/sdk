@@ -15,7 +15,7 @@ var package = ApplyPackageArgument(buildSettings);
 var samples = HasArgument("samples");
 ApplyPreReleaseArgument(buildSettings);
 
-if (VNext(target, package, Argument("increment", "patch")))
+if (VNext(target, package, Argument("increment", "minor")))
 {
     return;
 }
