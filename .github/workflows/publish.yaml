@@ -34,7 +34,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Tag runs only; a workflow_dispatch run passes
+      # Tag refs only, from a push or a manual run; a branch run passes
       - name: Enforce Tag on Main
         uses: newbitlabs/actions/enforce-tag-on-branch@4100bda65d7feaf2f37c662c388d7b0206e01832 # v1.0.2
 
