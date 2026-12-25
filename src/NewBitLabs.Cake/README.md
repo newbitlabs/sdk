@@ -32,6 +32,7 @@ Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix 
 | `RequirePackageArgument(settings)` | As `ApplyPackageArgument`, but fails when `--package` is not given; never `null` |
 | `ApplyPreReleaseArgument(settings)` | Reads `--prerelease`, else `PRERELEASE`, else `MinVerDefaultPreReleaseIdentifiers` (environment variables, names matched ignoring case like MSBuild properties), lowercased, or `null`; fails unless SemVer pre-release identifiers (e.g. `preview`, `rc.1`) or when `MinVerDefaultPreReleaseIdentifiers` differs; sets it as the MSBuild property `MinVerDefaultPreReleaseIdentifiers` on `settings`. MinVer appends the commit height, e.g. `1.2.4-preview.5` |
 | `GetBuildRepository()` | The build server, the tag or branch it builds (a pull request's source branch) and whether it is a pull request, from GitHub Actions, Azure Pipelines or GitLab CI variables; no tag or branch on any other server or locally |
+| `SetStepSummary($"...")` | Adds an interpolated Markdown string to the step summary on GitHub Actions, nothing when it is empty; anywhere else does nothing, without evaluating the interpolated expressions |
 | `RequireEnvironmentVariable(variable, hint)` | The environment variable's value; fails when it is not set or empty, with `hint` appended to the message |
 | `GetInformationalVersion()` | The build script's `AssemblyInformationalVersionAttribute`, e.g. `1.2.4-dev.3+<commit>` with MinVer |
 | `Npm(workingDirectory, arguments)` | `npm` |

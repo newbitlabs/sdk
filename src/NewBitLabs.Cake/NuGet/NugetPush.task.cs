@@ -16,7 +16,7 @@ public static partial class Program
     /// <remarks>Example, with <c>NUGET_API_KEY</c> set in the environment: <c>dotnet cake.cs --target=nuget-push --nuget-source=https://api.nuget.org/v3/index.json</c></remarks>
     public static CakeTaskBuilder AddNugetPushTask(string name = "Nuget-Push", string packages = "packages/*.nupkg")
     {
-        var source = Argument<string>("nuget-source", EnvironmentVariable("NUGET_SOURCE", string.Empty));
+        var source = Argument("nuget-source", EnvironmentVariable("NUGET_SOURCE", string.Empty));
         var apiKey = EnvironmentVariable("NUGET_API_KEY", string.Empty);
 
         return Task(name)
@@ -31,14 +31,7 @@ public static partial class Program
                     DotNetNuGetPush(file, new() { Source = source, ApiKey = apiKey });
                 }
 
-                if (!GitHubActions.IsRunningOnGitHubActions)
-                {
-                    return;
-                }
-
-                var details = await PackageDetailsUriTemplate(source);
-                var summary = NugetPushSummary([.. files.Select(ReadNuspec)], source, details, GitHubActions.Environment.Workflow);
-                GitHubActions.Commands.SetStepSummary(summary);
+                SetStepSummary($"{await NugetPushSummary([.. files.Select(ReadNuspec)], source)}");
             });
 
         static async Task<string?> PackageDetailsUriTemplate(string source)
@@ -47,7 +40,6 @@ public static partial class Program
             {
                 return null;
             }
-
             try
             {
                 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
@@ -64,8 +56,9 @@ public static partial class Program
             }
         }
 
-        static string NugetPushSummary(ReadOnlySpan<(string Id, string Version)> pushed, string source, string? details, GitHubActionsWorkflowInfo workflow)
+        static async Task<string> NugetPushSummary((string Id, string Version)[] pushed, string source)
         {
+            var details = await PackageDetailsUriTemplate(source);
             var feed = Uri.TryCreate(source, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" ? uri.Host : source;
             var summary = new StringBuilder($"""
                 ### 📦 NuGet packages: {pushed.Length} pushed
@@ -82,6 +75,7 @@ public static partial class Program
                 summary.AppendLine($"| {package} | `{version}` | `{feed}` |");
             }
 
+            var workflow = GitHubActions.Environment.Workflow;
             var repository = $"{workflow.ServerUrl}/{workflow.Repository}";
             var reference = workflow.RefType == GitHubActionsRefType.Tag ? "Tag" : "Branch";
             return summary

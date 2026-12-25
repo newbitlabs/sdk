@@ -22,6 +22,23 @@ Task("Alias").Does(() =>
 
 Task("Repository").Does(() => Information("Repository: {0}", GetBuildRepository()));
 
+Task("Summary").Does(async () =>
+{
+    static async Task<string> Evaluate()
+    {
+        await System.Threading.Tasks.Task.Yield();
+        Information("Evaluated");
+        return "Lib";
+    }
+
+    SetStepSummary($"### {await Evaluate()} `{7:D3}` `{7,3}`");
+    SetStepSummary($"{string.Empty}");
+});
+
+Task("RequireVariable").Does(() => Information("Variable: {0}", RequireEnvironmentVariable("LIB_KEY")));
+
+Task("RequireVariableHint").Does(() => RequireEnvironmentVariable("LIB_KEY", "`--debug` needs none"));
+
 Task("Package").Does(() =>
 {
     var settings = new DotNetMSBuildSettings();

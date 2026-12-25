@@ -128,6 +128,24 @@ public sealed partial class CakeTests
     }
 
     /// <summary>
+    /// <c>SetStepSummary</c>: on GitHub Actions the interpolated string, with format and alignment, in the summary file, an empty one adds nothing; elsewhere nothing, its expressions not evaluated.
+    /// </summary>
+    [Test]
+    public async Task SetStepSummary()
+    {
+        using var repo = Fixture.Create("Repo");
+        var summary = repo.Resolve("summary.md");
+
+        var local = Cake(repo, new Dictionary<string, string> { ["GITHUB_STEP_SUMMARY"] = summary }, "--target=summary");
+        await Assert.That(local).DoesNotContain("Evaluated");
+        await Assert.That(File.Exists(summary)).IsFalse();
+
+        var gitHub = Cake(repo, new Dictionary<string, string> { ["GITHUB_ACTIONS"] = "true", ["GITHUB_STEP_SUMMARY"] = summary }, "--target=summary");
+        await Assert.That(gitHub).Contains("Evaluated");
+        await Assert.That(File.ReadAllText(summary).TrimEnd()).IsEqualTo("### Lib `007` `  7`");
+    }
+
+    /// <summary>
     /// <c>RequireEnvironmentVariable</c>: the value; fails when not set or empty, with the hint when given.
     /// </summary>
     [Test]
