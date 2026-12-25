@@ -128,6 +128,23 @@ public sealed partial class CakeTests
     }
 
     /// <summary>
+    /// <c>RequireEnvironmentVariable</c>: the value; fails when not set or empty, with the hint when given.
+    /// </summary>
+    [Test]
+    public async Task RequireEnvironmentVariable()
+    {
+        using var repo = Fixture.Create("Repo");
+        var none = new Dictionary<string, string>();
+        var empty = new Dictionary<string, string> { ["LIB_KEY"] = "" };
+        var set = new Dictionary<string, string> { ["LIB_KEY"] = "key" };
+
+        await Assert.That(Cake(repo, set, "--target=requirevariable")).Contains("Variable: key");
+        await Assert.That(CakeOrFailure(repo, none, "--target=requirevariable")).Contains("Environment variable `LIB_KEY` was not provided");
+        await Assert.That(CakeOrFailure(repo, empty, "--target=requirevariable")).Contains("Environment variable `LIB_KEY` was not provided");
+        await Assert.That(CakeOrFailure(repo, none, "--target=requirevariablehint")).Contains("Environment variable `LIB_KEY` was not provided; `--debug` needs none");
+    }
+
+    /// <summary>
     /// <c>ApplyPackageArgument</c> and the <c>Package</c> property it sets: none, a package with a <c>src/*.&lt;package&gt;</c> folder, an unknown package.
     /// </summary>
     [Test]

@@ -2,10 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/NewBitLabs.Cake)](https://www.nuget.org/packages/NewBitLabs.Cake)
 
-NewBitLabs.Cake is a library for [Cake.Sdk](https://www.nuget.org/packages/Cake.Sdk) build scripts (`cake.cs`), loaded with `#:package`. It contains:
-
-- **Aliases** (compiled): the MinVer version of the repo, alone for a `vnext` target, the `--package` and `--prerelease` arguments, the script's informational version, `npm` and Renovate runs.
-- **Task helpers** (source): ready-made tasks for the MinVer version, the publish version guard, NuGet push and Renovate.
+NewBitLabs.Cake is a library of aliases and task helpers for [Cake.Sdk](https://www.nuget.org/packages/Cake.Sdk) build scripts (`cake.cs`), loaded with `#:package`.
 
 ```csharp
 #:sdk Cake.Sdk
@@ -35,6 +32,7 @@ Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix 
 | `RequirePackageArgument(settings)` | As `ApplyPackageArgument`, but fails when `--package` is not given; never `null` |
 | `ApplyPreReleaseArgument(settings)` | Reads `--prerelease`, else `PRERELEASE`, else `MinVerDefaultPreReleaseIdentifiers` (environment variables, names matched ignoring case like MSBuild properties), lowercased, or `null`; fails unless SemVer pre-release identifiers (e.g. `preview`, `rc.1`) or when `MinVerDefaultPreReleaseIdentifiers` differs; sets it as the MSBuild property `MinVerDefaultPreReleaseIdentifiers` on `settings`. MinVer appends the commit height, e.g. `1.2.4-preview.5` |
 | `GetBuildRepository()` | The build server, the tag or branch it builds (a pull request's source branch) and whether it is a pull request, from GitHub Actions, Azure Pipelines or GitLab CI variables; no tag or branch on any other server or locally |
+| `RequireEnvironmentVariable(variable, hint)` | The environment variable's value; fails when it is not set or empty, with `hint` appended to the message |
 | `GetInformationalVersion()` | The build script's `AssemblyInformationalVersionAttribute`, e.g. `1.2.4-dev.3+<commit>` with MinVer |
 | `Npm(workingDirectory, arguments)` | `npm` |
 | `Renovate(repository, platform, dryRun)` | `npx renovate@<version>`, a pinned version |
