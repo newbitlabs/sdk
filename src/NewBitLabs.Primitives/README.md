@@ -57,14 +57,22 @@ var text = nickname switch
 
 | Member | Returns |
 |---|---|
-| `Result.Ok(value)`, `Result.Ok()` | the ok case; `Ok()` holds `None`, for a `Result<None>` |
-| `Result.Er(detail)` | a problem of type `Error` |
-| `Result.From(factory)`, `task.ToResult()` | the value, or the problem of what is thrown |
+| `Result.Ok(value)`, `Result.Ok()` | an ok result; `Ok()` is a `Result<None>` |
+| `Result.From(factory)`, `task.ToResult()` | the value or result, or the problem of what is thrown |
+| the same, on a delegate, `Task` or `ValueTask` without a value | a `Result<None>`: `None`, or the problem of what is thrown |
 | `result.Then(step)` | when ok, the step's value or result, sync or async; otherwise the problem |
+| `resultTask.Then(step)` | the same on a `Task<Result<T>>` or `ValueTask<Result<T>>`, once awaited; always returns that task's type |
 | `result.Match(ok, er)` | the value of `ok` or `er` |
 
 `From` and `Then` turn what is thrown into its problem, and take a `state` argument for a `static` delegate. An `async`
-lambda picks the `Task` overload; name it `valueTask:` for a `ValueTask`.
+lambda picks the `Task` overload; name it `valueTask:` for a `ValueTask`. A step returns a value, a result or nothing,
+which gives a `Result<None>`, or a `Task` or `ValueTask` of these. It uses a `CancellationToken` by capturing it, or from
+`state`:
+
+```csharp
+await orders.Find(id).Then(order => orders.PriceAsync(order, ct));
+await orders.Find(id).Then((orders, ct), static (state, order) => state.orders.PriceAsync(order, state.ct));
+```
 
 ## Problem
 

@@ -19,7 +19,11 @@ description: Rules for code using NewBitLabs.Primitives - reading Result<T> and 
 
 [chain]
 |throwing code:in `Result.From(…)`, each next step in `Then`; both turn what is thrown, cancellation included, into its problem: their delegates have no `try`/`catch`
-|step returning Result<T>:flattened, sync or async: return the step's result as is
+|returning Result<T>:flattened by `From`, `ToResult()` and `Then`, sync or async: return the result as is
+|From or ToResult():`Result.From(LoadAsync)` or `Result.From(() => LoadAsync(id))` runs the call and catches everything; `task.ToResult()` is for a task already started: in `LoadAsync(id).ToResult()`, what a method that is not `async` throws before returning its task escapes
+|task in a block lambda:returned or awaited: `() => SaveAsync()` or `async () => { await SaveAsync(); }`; `() => { SaveAsync(); }` compiles as a delegate returning nothing and loses its failure
+|async chain:`Then` also runs on a `Task<Result<T>>` or `ValueTask<Result<T>>`: await once, at the end; the chain keeps its task type
+|step with a token:captured, `x => LoadAsync(x, ct)`, or in the state of a `static` lambda
 |async lambda:picks the `Task` overload; name the argument `valueTask:` for a `ValueTask`
 
 [problem-check]

@@ -48,6 +48,7 @@ public readonly struct Option<T> : IUnion, IEquatable<Option<T>> where T : notnu
     /// <summary>
     /// Always <see langword="true"/>: <c>default</c> is <see cref="None"/>.
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public bool HasValue => true;
 
     /// <summary>
@@ -59,6 +60,7 @@ public readonly struct Option<T> : IUnion, IEquatable<Option<T>> where T : notnu
     /// <summary>
     /// <see langword="true"/> with the value case when the option has a value.
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public bool TryGetValue(out Some<T> some)
     {
         some = new Some<T>(this.some);
@@ -68,6 +70,7 @@ public readonly struct Option<T> : IUnion, IEquatable<Option<T>> where T : notnu
     /// <summary>
     /// <see langword="true"/> with <see cref="None.Value"/> when the option is empty.
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public bool TryGetValue(out None none)
     {
         none = None.Value;

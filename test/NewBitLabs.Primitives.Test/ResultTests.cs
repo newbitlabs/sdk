@@ -162,35 +162,95 @@ public sealed class ResultTests
     private static readonly string invalidOperation = typeof(InvalidOperationException).FullName!;
 
     [Test]
-    public async Task Ok_and_Er_create_the_cases()
+    public async Task Ok_creates_the_ok_case()
     {
-        var exception = new InvalidOperationException("broken");
+        Result<int> value = 2;
+        var ok = Result.Ok(3);
+        var none = Result.Ok();
+        Result<int> then = value.Then(x => Result.Ok(x + 1));
 
-        await Assert.That(Result.Ok(3).Value).IsEqualTo(3);
-        await Assert.That(Result.Ok().Value).IsEqualTo(None.Value);
-        await Assert.That(Result.Er("broken")).IsEqualTo(Problem.New("Error", detail: "broken"));
-        await Assert.That(Result.Er("broken").Detail).IsEqualTo("broken");
-        await Assert.That(Result.Er(exception).Exception).IsSameReferenceAs(exception);
+        await Assert.That(ok).IsEqualTo(3);
+        await Assert.That(none).IsEqualTo(None.Value);
+        await Assert.That(then).IsEqualTo(3);
+        await Assert.That(() => Result.Ok<string>(null!)).Throws<ArgumentNullException>();
     }
 
     [Test]
     public async Task From_returns_the_value_or_the_problem_of_what_is_thrown()
     {
         await Assert.That(Result.From(() => 3)).IsEqualTo(3);
-        await Assert.That(Result.From(3)).IsEqualTo(3);
         await Assert.That(Result.From(2, static state => state + 1)).IsEqualTo(3);
         await Assert.That(Result.From(Throw).IsEr(out var problem)).IsTrue();
         await Assert.That(problem!.Type).IsEqualTo(invalidOperation);
     }
 
     [Test]
+    public async Task From_a_delegate_returning_nothing_returns_none_or_the_problem_of_what_it_throws()
+    {
+        var calls = new List<int>();
+
+        Result<None>[] ok =
+        [
+            Result.From(Add),
+            Result.From(() => calls.Add(2)),
+            Result.From(() => { calls.Add(3); }),
+            Result.From(calls, static calls => calls.Add(4)),
+        ];
+        Result<None> failed = Result.From(() => Fail("broken"));
+        Result<None> failedWithState = Result.From("broken", static message => Fail(message));
+
+        await Assert.That(ok.All(result => result.IsOk())).IsTrue();
+        await Assert.That(string.Join(",", calls)).IsEqualTo("1,2,3,4");
+        await Assert.That(failed.IsEr(out var problem) && problem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That(failedWithState.IsEr(out problem) && problem.Detail == "broken").IsTrue();
+        await Assert.That(() => { _ = Result.From((Action)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = Result.From(0, (Action<int>)null!); }).Throws<ArgumentNullException>();
+
+        void Add() => calls.Add(1);
+        static void Fail(string message) => throw new InvalidOperationException(message);
+    }
+
+    [Test]
+    public async Task Then_with_a_step_returning_nothing_returns_none_or_the_problem()
+    {
+        var calls = new List<int>();
+        var notFound = Problem.New("NotFound");
+        Result<int> result = 1;
+        Result<int> missing = notFound;
+        var task = Task.FromResult(result);
+        var valueTask = ValueTask.FromResult(result);
+
+        Result<None> none = result.Then(calls.Add);
+        Result<None> noneState = result.Then(calls, static (calls, x) => calls.Add(x + 1));
+        Result<None> taskNone = await task.Then(x => calls.Add(x + 2));
+        Result<None> taskNoneState = await task.Then(calls, static (calls, x) => calls.Add(x + 3));
+        Result<None> valueTaskNone = await valueTask.Then(x => calls.Add(x + 4));
+        Result<None> valueTaskNoneState = await valueTask.Then(calls, static (calls, x) => calls.Add(x + 5));
+        Result<None> skipped = missing.Then(calls.Add);
+        Result<None> failed = result.Then(Fail);
+        Result<None> taskFailed = await task.Then(Fail);
+        Result<None> valueTaskFailed = await valueTask.Then(Fail);
+
+        foreach (var ok in new[] { none, noneState, taskNone, taskNoneState, valueTaskNone, valueTaskNoneState })
+            await Assert.That(ok.IsOk()).IsTrue();
+        await Assert.That(string.Join(",", calls)).IsEqualTo("1,2,3,4,5,6");
+        await Assert.That(skipped.IsEr(out var problem) && ReferenceEquals(problem, notFound)).IsTrue();
+        foreach (var er in new[] { failed, taskFailed, valueTaskFailed })
+            await Assert.That(er.IsEr(out problem) && problem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That(() => { _ = result.Then((Action<int>)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = task.Then((Action<int>)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = valueTask.Then(0, (Action<int, int>)null!); }).Throws<ArgumentNullException>();
+
+        static void Fail(int x) => throw new InvalidOperationException();
+    }
+
+    [Test]
     public async Task From_a_task_returns_its_value_or_the_problem_of_what_it_throws()
     {
         await Assert.That(await Result.From(() => Task.FromResult(3))).IsEqualTo(3);
-        await Assert.That(await Result.From(Task.FromResult(3))).IsEqualTo(3);
         await Assert.That(await Task.FromResult(3).ToResult()).IsEqualTo(3);
         await Assert.That(await Result.From(2, static state => Task.FromResult(state + 1))).IsEqualTo(3);
-        await Assert.That((await Result.From(Task.FromException<int>(new InvalidOperationException()))).IsEr()).IsTrue();
+        await Assert.That((await Task.FromException<int>(new InvalidOperationException()).ToResult()).IsEr()).IsTrue();
         await Assert.That((await Result.From(ThrowAsync)).IsEr()).IsTrue();
     }
 
@@ -198,10 +258,72 @@ public sealed class ResultTests
     public async Task From_a_value_task_returns_its_value_or_the_problem_of_what_it_throws()
     {
         await Assert.That(await Result.From(() => ValueTask.FromResult(3))).IsEqualTo(3);
-        await Assert.That(await Result.From(ValueTask.FromResult(3))).IsEqualTo(3);
         await Assert.That(await ValueTask.FromResult(3).ToResult()).IsEqualTo(3);
         await Assert.That(await Result.From(2, static state => ValueTask.FromResult(state + 1))).IsEqualTo(3);
-        await Assert.That((await Result.From(ValueTask.FromException<int>(new InvalidOperationException()))).IsEr()).IsTrue();
+        await Assert.That((await ValueTask.FromException<int>(new InvalidOperationException()).ToResult()).IsEr()).IsTrue();
+    }
+
+    [Test]
+    public async Task ToResult_on_a_task_without_a_value_returns_none_or_the_problem_of_what_it_throws()
+    {
+        Result<None> task = await Task.CompletedTask.ToResult();
+        Result<None> valueTask = await ValueTask.CompletedTask.ToResult();
+        Result<None> failedTask = await Task.FromException(new InvalidOperationException()).ToResult();
+        Result<None> failedValueTask = await ValueTask.FromException(new InvalidOperationException()).ToResult();
+
+        await Assert.That(task.IsOk()).IsTrue();
+        await Assert.That(valueTask.IsOk()).IsTrue();
+        await Assert.That(failedTask.IsEr(out var problem) && problem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That(failedValueTask.IsEr(out problem) && problem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That(async () => await ((Task)null!).ToResult()).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task From_a_task_without_a_value_returns_none_or_the_problem_of_what_it_throws()
+    {
+        Task<Result<None>>[] ok =
+        [
+            Result.From(Done),
+            Task.CompletedTask.ToResult(),
+            Result.From(async () => { await Task.Yield(); }),
+            Result.From(2, static _ => Task.CompletedTask),
+            Result.From(2, static async _ => { await Task.Yield(); }),
+        ];
+        Task<Result<None>>[] failed =
+        [
+            Result.From(ThrowBeforeTheTask),
+            Task.FromException(new InvalidOperationException()).ToResult(),
+            Result.From(async () => { await Task.Yield(); throw new InvalidOperationException(); }),
+        ];
+
+        foreach (var result in ok)
+            await Assert.That((await result).IsOk()).IsTrue();
+        foreach (var result in failed)
+            await Assert.That((await result).IsEr(out var problem) && problem.Is<InvalidOperationException>()).IsTrue();
+
+        static Task Done() => Task.CompletedTask;
+        static Task ThrowBeforeTheTask() => throw new InvalidOperationException();
+    }
+
+    [Test]
+    public async Task From_a_value_task_without_a_value_returns_none_or_the_problem_of_what_it_throws()
+    {
+        ValueTask<Result<None>> method = Result.From(Done);
+        ValueTask<Result<None>> valueTask = ValueTask.CompletedTask.ToResult();
+        ValueTask<Result<None>> lambda = Result.From(valueTask: async () => { await Task.Yield(); });
+        ValueTask<Result<None>> withState = Result.From(2, static _ => ValueTask.CompletedTask);
+        ValueTask<Result<None>> failed = Result.From(ThrowBeforeTheTask);
+        ValueTask<Result<None>> faulted = ValueTask.FromException(new InvalidOperationException()).ToResult();
+
+        await Assert.That((await method).IsOk()).IsTrue();
+        await Assert.That((await valueTask).IsOk()).IsTrue();
+        await Assert.That((await lambda).IsOk()).IsTrue();
+        await Assert.That((await withState).IsOk()).IsTrue();
+        await Assert.That((await failed).IsEr(out var problem) && problem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That((await faulted).IsEr(out problem) && problem.Is<InvalidOperationException>()).IsTrue();
+
+        static ValueTask Done() => ValueTask.CompletedTask;
+        static ValueTask ThrowBeforeTheTask() => throw new InvalidOperationException();
     }
 
     [Test]
@@ -213,9 +335,9 @@ public sealed class ResultTests
         Task<Result<int>> fromThrowing = Result.From<int>(() => throw new InvalidOperationException());
         ValueTask<Result<int>> fromValueTask = Result.From(valueTask: async () => { await Task.Yield(); return 3; });
         ValueTask<Result<int>> fromValueTaskWithState = Result.From(2, valueTask: static async state => { await Task.Yield(); return state + 1; });
-        Task<Result<int>> then = result.Then(async (x, _) => { await Task.Yield(); return x * 2; });
-        ValueTask<Result<int>> thenValueTask = result.Then(valueTask: async (x, _) => { await Task.Yield(); return x * 2; });
-        ValueTask<Result<int>> thenValueTaskWithState = result.Then(10, valueTask: static async (state, x, _) => { await Task.Yield(); return state + x; });
+        Task<Result<int>> then = result.Then(async x => { await Task.Yield(); return x * 2; });
+        ValueTask<Result<int>> thenValueTask = result.Then(valueTask: async x => { await Task.Yield(); return x * 2; });
+        ValueTask<Result<int>> thenValueTaskWithState = result.Then(10, valueTask: static async (state, x) => { await Task.Yield(); return state + x; });
 
         await Assert.That(await from).IsEqualTo(3);
         await Assert.That((await fromThrowing).IsEr()).IsTrue();
@@ -243,8 +365,8 @@ public sealed class ResultTests
 
         static Task<int> GetTask() => Task.FromResult(3);
         static ValueTask<int> GetValueTask() => ValueTask.FromResult(3);
-        static Task<int> TwiceTask(int x, CancellationToken ct) => Task.FromResult(x * 2);
-        static ValueTask<int> TwiceValueTask(int x, CancellationToken ct) => ValueTask.FromResult(x * 2);
+        static Task<int> TwiceTask(int x) => Task.FromResult(x * 2);
+        static ValueTask<int> TwiceValueTask(int x) => ValueTask.FromResult(x * 2);
     }
 
     private static int Throw() => throw new InvalidOperationException();
@@ -280,7 +402,7 @@ public sealed class ResultTests
         var called = false;
 
         var mapped = result.Then(x => { called = true; return x * 2; });
-        var awaited = await result.Then((x, ct) => { called = true; return Task.FromResult(x); });
+        var awaited = await result.Then(x => { called = true; return Task.FromResult(x); });
 
         await Assert.That(called).IsFalse();
         await Assert.That(mapped.IsEr(out var problem)).IsTrue();
@@ -294,10 +416,10 @@ public sealed class ResultTests
     {
         Result<int> result = 3;
 
-        var mapped = result.Then<int, int>(_ => throw new InvalidOperationException());
+        var mapped = result.Then(int (_) => throw new InvalidOperationException());
         var bound = result.Then<int, int>(Result<int> (_) => throw new InvalidOperationException());
-        var awaited = await result.Then((_, _) => Task.FromException<int>(new InvalidOperationException()));
-        var valueAwaited = await result.Then((_, _) => ValueTask.FromException<int>(new InvalidOperationException()));
+        var awaited = await result.Then(_ => Task.FromException<int>(new InvalidOperationException()));
+        var valueAwaited = await result.Then(_ => ValueTask.FromException<int>(new InvalidOperationException()));
 
         await Assert.That(mapped.IsEr(out var problem) && problem.Type == invalidOperation).IsTrue();
         await Assert.That(bound.IsEr(out problem) && problem.Type == invalidOperation).IsTrue();
@@ -313,10 +435,10 @@ public sealed class ResultTests
 
         Result<int> converted = new ProblemException(notFound);
         var from = Result.From(notFound, ThrowProblem);
-        var fromTask = await Result.From(Task.FromException<int>(new ProblemException(notFound)));
-        var then = result.Then<int, int>(_ => throw new ProblemException(notFound));
-        var thenTask = await result.Then((_, _) => Task.FromException<int>(new ProblemException(notFound)));
-        var thenValueTask = await result.Then((_, _) => ValueTask.FromException<int>(new ProblemException(notFound)));
+        var fromTask = await Task.FromException<int>(new ProblemException(notFound)).ToResult();
+        var then = result.Then(int (_) => throw new ProblemException(notFound));
+        var thenTask = await result.Then(_ => Task.FromException<int>(new ProblemException(notFound)));
+        var thenValueTask = await result.Then(_ => ValueTask.FromException<int>(new ProblemException(notFound)));
 
         foreach (var problemResult in new[] { converted, from, fromTask, then, thenTask, thenValueTask })
         {
@@ -333,13 +455,13 @@ public sealed class ResultTests
         Result<int> missing = Problem.New("Missing");
         var notFound = Problem.New("NotFound");
 
-        Task<Result<int>> task = result.Then((x, _) => Task.FromResult<Result<int>>(x * 2));
-        Task<Result<int>> taskProblem = result.Then((_, _) => Task.FromResult<Result<int>>(notFound));
-        ValueTask<Result<int>> valueTask = result.Then((x, _) => ValueTask.FromResult<Result<int>>(x * 2));
-        Task<Result<int>> withState = result.Then(10, static (state, x, _) => Task.FromResult<Result<int>>(state + x));
-        ValueTask<Result<int>> valueTaskWithState = result.Then(10, static (state, x, _) => ValueTask.FromResult<Result<int>>(state + x));
-        Task<Result<int>> asyncLambda = result.Then(async (x, _) => { await Task.Yield(); return x > 1 ? (Result<int>)notFound : x; });
-        ValueTask<Result<int>> namedValueTask = result.Then(valueTask: async (x, _) => { await Task.Yield(); return (Result<int>)(x * 2); });
+        Task<Result<int>> task = result.Then(x => Task.FromResult<Result<int>>(x * 2));
+        Task<Result<int>> taskProblem = result.Then(_ => Task.FromResult<Result<int>>(notFound));
+        ValueTask<Result<int>> valueTask = result.Then(x => ValueTask.FromResult<Result<int>>(x * 2));
+        Task<Result<int>> withState = result.Then(10, static (state, x) => Task.FromResult<Result<int>>(state + x));
+        ValueTask<Result<int>> valueTaskWithState = result.Then(10, static (state, x) => ValueTask.FromResult<Result<int>>(state + x));
+        Task<Result<int>> asyncLambda = result.Then(async x => { await Task.Yield(); return x > 1 ? (Result<int>)notFound : x; });
+        ValueTask<Result<int>> namedValueTask = result.Then(valueTask: async x => { await Task.Yield(); return (Result<int>)(x * 2); });
         Task<Result<int>> method = result.Then(FindAsync);
         ValueTask<Result<int>> valueTaskMethod = result.Then(FindValueTaskAsync);
         Task<Result<int>> skipped = missing.Then(FindAsync);
@@ -355,8 +477,8 @@ public sealed class ResultTests
         await Assert.That(await valueTaskMethod).IsEqualTo(notFound);
         await Assert.That(await skipped).IsEqualTo(Problem.New("Missing"));
 
-        static Task<Result<int>> FindAsync(int x, CancellationToken ct) => Task.FromResult<Result<int>>(Problem.New("NotFound"));
-        static ValueTask<Result<int>> FindValueTaskAsync(int x, CancellationToken ct) => ValueTask.FromResult<Result<int>>(Problem.New("NotFound"));
+        static Task<Result<int>> FindAsync(int x) => Task.FromResult<Result<int>>(Problem.New("NotFound"));
+        static ValueTask<Result<int>> FindValueTaskAsync(int x) => ValueTask.FromResult<Result<int>>(Problem.New("NotFound"));
     }
 
     [Test]
@@ -364,8 +486,8 @@ public sealed class ResultTests
     {
         Result<int> result = 3;
 
-        var awaited = await result.Then((_, _) => Task.FromException<Result<int>>(new InvalidOperationException()));
-        var valueAwaited = await result.Then((_, _) => ValueTask.FromException<Result<int>>(new InvalidOperationException()));
+        var awaited = await result.Then(_ => Task.FromException<Result<int>>(new InvalidOperationException()));
+        var valueAwaited = await result.Then(_ => ValueTask.FromException<Result<int>>(new InvalidOperationException()));
 
         await Assert.That(awaited.IsEr(out var problem) && problem.Is<InvalidOperationException>()).IsTrue();
         await Assert.That(valueAwaited.IsEr(out var valueProblem) && valueProblem.Is<InvalidOperationException>()).IsTrue();
@@ -377,30 +499,273 @@ public sealed class ResultTests
         Result<int> result = 3;
 
         await Assert.That(() => Result.From<int>((Func<int>)null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => Result.From<int>((Task<int>)null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => ((Task<int>)null!).ToResult()).Throws<ArgumentNullException>();
         await Assert.That(() => Result.From<int>((Func<Task<int>>)null!)).Throws<ArgumentNullException>();
         await Assert.That(async () => await Result.From<int>((Func<ValueTask<int>>)null!)).Throws<ArgumentNullException>();
         await Assert.That(() => result.Then((Func<int, int>)null!)).Throws<ArgumentNullException>();
         await Assert.That(() => result.Then((Func<int, Result<int>>)null!)).Throws<ArgumentNullException>();
-        await Assert.That(async () => await result.Then(0, (Func<int, int, CancellationToken, Task<int>>)null!)).Throws<ArgumentNullException>();
-        await Assert.That(async () => await result.Then(0, (Func<int, int, CancellationToken, ValueTask<Result<int>>>)null!)).Throws<ArgumentNullException>();
+        await Assert.That(async () => await result.Then(0, (Func<int, int, Task<int>>)null!)).Throws<ArgumentNullException>();
+        await Assert.That(async () => await result.Then(0, (Func<int, int, ValueTask<Result<int>>>)null!)).Throws<ArgumentNullException>();
         await Assert.That(() => result.Match(null!, _ => 0)).Throws<ArgumentNullException>();
         await Assert.That(() => result.Match(x => x, null!)).Throws<ArgumentNullException>();
     }
 
     [Test]
-    public async Task Then_awaits_with_the_token()
+    public async Task Then_on_a_task_of_a_result_chains_every_kind_of_step()
+    {
+        Task<Result<int>> chain = Task.FromResult(3).ToResult()
+            .Then(x => x + 1)
+            .Then(x => (Result<int>)(x + 1))
+            .Then(x => Task.FromResult(x + 1))
+            .Then(x => Task.FromResult<Result<int>>(x + 1))
+            .Then(async x => { await Task.Yield(); return x + 1; })
+            .Then(10, static (state, x) => state + x)
+            .Then(10, static (state, x) => (Result<int>)(state + x))
+            .Then(10, static (state, x) => Task.FromResult(state + x))
+            .Then(10, static (state, x) => Task.FromResult<Result<int>>(state + x));
+
+        await Assert.That(await chain).IsEqualTo(48);
+    }
+
+    [Test]
+    public async Task Then_on_a_task_of_a_result_keeps_the_first_problem_and_catches_what_is_thrown()
+    {
+        var notFound = Problem.New("NotFound");
+        var called = false;
+
+        var skipped = await Task.FromResult<Result<int>>(notFound)
+            .Then(x => { called = true; return x; })
+            .Then(x => { called = true; return Task.FromResult(x); });
+        var faulted = await Task.FromException<Result<int>>(new InvalidOperationException()).Then(x => x);
+        var thrown = await Task.FromResult<Result<int>>(3).Then(_ => Task.FromException<int>(new InvalidOperationException()));
+
+        await Assert.That(called).IsFalse();
+        await Assert.That(skipped.IsEr(out var problem) && ReferenceEquals(problem, notFound)).IsTrue();
+        await Assert.That(faulted.IsEr(out problem) && problem.Type == invalidOperation).IsTrue();
+        await Assert.That(thrown.IsEr(out problem) && problem.Type == invalidOperation).IsTrue();
+    }
+
+    [Test]
+    public async Task Then_on_a_value_task_of_a_result_chains_every_kind_of_step()
+    {
+        ValueTask<Result<int>> chain = ValueTask.FromResult(3).ToResult()
+            .Then(x => x + 1)
+            .Then(x => (Result<int>)(x + 1))
+            .Then(x => ValueTask.FromResult(x + 1))
+            .Then(x => ValueTask.FromResult<Result<int>>(x + 1))
+            .Then(async x => { await Task.Yield(); return x + 1; })
+            .Then(10, static (state, x) => state + x)
+            .Then(10, static (state, x) => (Result<int>)(state + x))
+            .Then(10, static (state, x) => ValueTask.FromResult(state + x))
+            .Then(10, static (state, x) => ValueTask.FromResult<Result<int>>(state + x));
+
+        await Assert.That(await chain).IsEqualTo(48);
+    }
+
+    [Test]
+    public async Task Then_on_a_value_task_of_a_result_keeps_the_first_problem_and_catches_what_is_thrown()
+    {
+        var notFound = Problem.New("NotFound");
+        var called = false;
+
+        var skipped = await ValueTask.FromResult<Result<int>>(notFound)
+            .Then(x => { called = true; return x; })
+            .Then(x => { called = true; return ValueTask.FromResult(x); });
+        var faulted = await ValueTask.FromException<Result<int>>(new InvalidOperationException()).Then(x => x);
+        var thrown = await ValueTask.FromResult<Result<int>>(3).Then(_ => ValueTask.FromException<int>(new InvalidOperationException()));
+
+        await Assert.That(called).IsFalse();
+        await Assert.That(skipped.IsEr(out var problem) && ReferenceEquals(problem, notFound)).IsTrue();
+        await Assert.That(faulted.IsEr(out problem) && problem.Type == invalidOperation).IsTrue();
+        await Assert.That(thrown.IsEr(out problem) && problem.Type == invalidOperation).IsTrue();
+    }
+
+    [Test]
+    public async Task Then_on_a_result_awaits_a_step_without_a_token()
+    {
+        Result<int> source = 3;
+
+        Task<Result<int>> tValue = source.Then(x => Task.FromResult(x + 1));
+        Task<Result<int>> tResult = source.Then(x => Task.FromResult<Result<int>>(x + 1));
+        Task<Result<None>> tNone = source.Then(_ => Task.CompletedTask);
+        Task<Result<int>> tValueState = source.Then(1, static (state, x) => Task.FromResult(state + x));
+        Task<Result<int>> tResultState = source.Then(1, static (state, x) => Task.FromResult<Result<int>>(state + x));
+        Task<Result<None>> tNoneState = source.Then(1, static (_, _) => Task.CompletedTask);
+        Task<Result<None>> tFailed = source.Then(FailTask);
+        Task<Result<int>> tProblem = source.Then(FindTask);
+
+        ValueTask<Result<int>> vValue = source.Then(x => ValueTask.FromResult(x + 1));
+        ValueTask<Result<int>> vResult = source.Then(x => ValueTask.FromResult<Result<int>>(x + 1));
+        ValueTask<Result<None>> vNone = source.Then(_ => ValueTask.CompletedTask);
+        ValueTask<Result<int>> vValueState = source.Then(1, static (state, x) => ValueTask.FromResult(state + x));
+        ValueTask<Result<int>> vResultState = source.Then(1, static (state, x) => ValueTask.FromResult<Result<int>>(state + x));
+        ValueTask<Result<None>> vNoneState = source.Then(1, static (_, _) => ValueTask.CompletedTask);
+        ValueTask<Result<None>> vFailed = source.Then(FailValueTask);
+        ValueTask<Result<int>> vProblem = source.Then(FindValueTask);
+
+        Task<Result<int>> lambda = source.Then(async x => { await Task.Yield(); return x + 1; });
+        Task<Result<None>> noneLambda = source.Then(async _ => { await Task.Yield(); });
+
+        await Assert.That(await tValue).IsEqualTo(4);
+        await Assert.That(await tResult).IsEqualTo(4);
+        await Assert.That(await tValueState).IsEqualTo(4);
+        await Assert.That(await tResultState).IsEqualTo(4);
+        await Assert.That(await vValue).IsEqualTo(4);
+        await Assert.That(await vResult).IsEqualTo(4);
+        await Assert.That(await vValueState).IsEqualTo(4);
+        await Assert.That(await vResultState).IsEqualTo(4);
+        await Assert.That(await lambda).IsEqualTo(4);
+        await Assert.That((await tNone).IsOk()).IsTrue();
+        await Assert.That((await tNoneState).IsOk()).IsTrue();
+        await Assert.That((await vNone).IsOk()).IsTrue();
+        await Assert.That((await vNoneState).IsOk()).IsTrue();
+        await Assert.That((await noneLambda).IsOk()).IsTrue();
+        await Assert.That((await tFailed).IsEr(out var tFailedProblem) && tFailedProblem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That((await vFailed).IsEr(out var vFailedProblem) && vFailedProblem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That((await tProblem).IsEr(out var tProblemFound) && tProblemFound.Type == "NotFound").IsTrue();
+        await Assert.That((await vProblem).IsEr(out var vProblemFound) && vProblemFound.Type == "NotFound").IsTrue();
+    }
+
+    [Test]
+    public async Task Then_on_a_task_of_a_result_awaits_a_step_without_a_token()
+    {
+        Task<Result<int>> tValue = Task.FromResult<Result<int>>(3).Then(x => Task.FromResult(x + 1));
+        Task<Result<int>> tResult = Task.FromResult<Result<int>>(3).Then(x => Task.FromResult<Result<int>>(x + 1));
+        Task<Result<None>> tNone = Task.FromResult<Result<int>>(3).Then(_ => Task.CompletedTask);
+        Task<Result<int>> tValueState = Task.FromResult<Result<int>>(3).Then(1, static (state, x) => Task.FromResult(state + x));
+        Task<Result<int>> tResultState = Task.FromResult<Result<int>>(3).Then(1, static (state, x) => Task.FromResult<Result<int>>(state + x));
+        Task<Result<None>> tNoneState = Task.FromResult<Result<int>>(3).Then(1, static (_, _) => Task.CompletedTask);
+        Task<Result<None>> tFailed = Task.FromResult<Result<int>>(3).Then(FailTask);
+        Task<Result<int>> tProblem = Task.FromResult<Result<int>>(3).Then(FindTask);
+
+        Task<Result<int>> vValue = Task.FromResult<Result<int>>(3).Then(x => ValueTask.FromResult(x + 1));
+        Task<Result<int>> vResult = Task.FromResult<Result<int>>(3).Then(x => ValueTask.FromResult<Result<int>>(x + 1));
+        Task<Result<None>> vNone = Task.FromResult<Result<int>>(3).Then(_ => ValueTask.CompletedTask);
+        Task<Result<int>> vValueState = Task.FromResult<Result<int>>(3).Then(1, static (state, x) => ValueTask.FromResult(state + x));
+        Task<Result<int>> vResultState = Task.FromResult<Result<int>>(3).Then(1, static (state, x) => ValueTask.FromResult<Result<int>>(state + x));
+        Task<Result<None>> vNoneState = Task.FromResult<Result<int>>(3).Then(1, static (_, _) => ValueTask.CompletedTask);
+        Task<Result<None>> vFailed = Task.FromResult<Result<int>>(3).Then(FailValueTask);
+        Task<Result<int>> vProblem = Task.FromResult<Result<int>>(3).Then(FindValueTask);
+
+        Task<Result<int>> lambda = Task.FromResult<Result<int>>(3).Then(async x => { await Task.Yield(); return x + 1; });
+        Task<Result<None>> noneLambda = Task.FromResult<Result<int>>(3).Then(async _ => { await Task.Yield(); });
+
+        await Assert.That(await tValue).IsEqualTo(4);
+        await Assert.That(await tResult).IsEqualTo(4);
+        await Assert.That(await tValueState).IsEqualTo(4);
+        await Assert.That(await tResultState).IsEqualTo(4);
+        await Assert.That(await vValue).IsEqualTo(4);
+        await Assert.That(await vResult).IsEqualTo(4);
+        await Assert.That(await vValueState).IsEqualTo(4);
+        await Assert.That(await vResultState).IsEqualTo(4);
+        await Assert.That(await lambda).IsEqualTo(4);
+        await Assert.That((await tNone).IsOk()).IsTrue();
+        await Assert.That((await tNoneState).IsOk()).IsTrue();
+        await Assert.That((await vNone).IsOk()).IsTrue();
+        await Assert.That((await vNoneState).IsOk()).IsTrue();
+        await Assert.That((await noneLambda).IsOk()).IsTrue();
+        await Assert.That((await tFailed).IsEr(out var tFailedProblem) && tFailedProblem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That((await vFailed).IsEr(out var vFailedProblem) && vFailedProblem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That((await tProblem).IsEr(out var tProblemFound) && tProblemFound.Type == "NotFound").IsTrue();
+        await Assert.That((await vProblem).IsEr(out var vProblemFound) && vProblemFound.Type == "NotFound").IsTrue();
+    }
+
+    [Test]
+    public async Task Then_on_a_value_task_of_a_result_awaits_a_step_without_a_token()
+    {
+        ValueTask<Result<int>> tValue = ValueTask.FromResult<Result<int>>(3).Then(x => Task.FromResult(x + 1));
+        ValueTask<Result<int>> tResult = ValueTask.FromResult<Result<int>>(3).Then(x => Task.FromResult<Result<int>>(x + 1));
+        ValueTask<Result<None>> tNone = ValueTask.FromResult<Result<int>>(3).Then(_ => Task.CompletedTask);
+        ValueTask<Result<int>> tValueState = ValueTask.FromResult<Result<int>>(3).Then(1, static (state, x) => Task.FromResult(state + x));
+        ValueTask<Result<int>> tResultState = ValueTask.FromResult<Result<int>>(3).Then(1, static (state, x) => Task.FromResult<Result<int>>(state + x));
+        ValueTask<Result<None>> tNoneState = ValueTask.FromResult<Result<int>>(3).Then(1, static (_, _) => Task.CompletedTask);
+        ValueTask<Result<None>> tFailed = ValueTask.FromResult<Result<int>>(3).Then(FailTask);
+        ValueTask<Result<int>> tProblem = ValueTask.FromResult<Result<int>>(3).Then(FindTask);
+
+        ValueTask<Result<int>> vValue = ValueTask.FromResult<Result<int>>(3).Then(x => ValueTask.FromResult(x + 1));
+        ValueTask<Result<int>> vResult = ValueTask.FromResult<Result<int>>(3).Then(x => ValueTask.FromResult<Result<int>>(x + 1));
+        ValueTask<Result<None>> vNone = ValueTask.FromResult<Result<int>>(3).Then(_ => ValueTask.CompletedTask);
+        ValueTask<Result<int>> vValueState = ValueTask.FromResult<Result<int>>(3).Then(1, static (state, x) => ValueTask.FromResult(state + x));
+        ValueTask<Result<int>> vResultState = ValueTask.FromResult<Result<int>>(3).Then(1, static (state, x) => ValueTask.FromResult<Result<int>>(state + x));
+        ValueTask<Result<None>> vNoneState = ValueTask.FromResult<Result<int>>(3).Then(1, static (_, _) => ValueTask.CompletedTask);
+        ValueTask<Result<None>> vFailed = ValueTask.FromResult<Result<int>>(3).Then(FailValueTask);
+        ValueTask<Result<int>> vProblem = ValueTask.FromResult<Result<int>>(3).Then(FindValueTask);
+
+        ValueTask<Result<int>> lambda = ValueTask.FromResult<Result<int>>(3).Then(async x => { await Task.Yield(); return x + 1; });
+        ValueTask<Result<None>> noneLambda = ValueTask.FromResult<Result<int>>(3).Then(async _ => { await Task.Yield(); });
+
+        await Assert.That(await tValue).IsEqualTo(4);
+        await Assert.That(await tResult).IsEqualTo(4);
+        await Assert.That(await tValueState).IsEqualTo(4);
+        await Assert.That(await tResultState).IsEqualTo(4);
+        await Assert.That(await vValue).IsEqualTo(4);
+        await Assert.That(await vResult).IsEqualTo(4);
+        await Assert.That(await vValueState).IsEqualTo(4);
+        await Assert.That(await vResultState).IsEqualTo(4);
+        await Assert.That(await lambda).IsEqualTo(4);
+        await Assert.That((await tNone).IsOk()).IsTrue();
+        await Assert.That((await tNoneState).IsOk()).IsTrue();
+        await Assert.That((await vNone).IsOk()).IsTrue();
+        await Assert.That((await vNoneState).IsOk()).IsTrue();
+        await Assert.That((await noneLambda).IsOk()).IsTrue();
+        await Assert.That((await tFailed).IsEr(out var tFailedProblem) && tFailedProblem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That((await vFailed).IsEr(out var vFailedProblem) && vFailedProblem.Is<InvalidOperationException>()).IsTrue();
+        await Assert.That((await tProblem).IsEr(out var tProblemFound) && tProblemFound.Type == "NotFound").IsTrue();
+        await Assert.That((await vProblem).IsEr(out var vProblemFound) && vProblemFound.Type == "NotFound").IsTrue();
+    }
+
+    private static async Task FailTask(int x) { await Task.Yield(); throw new InvalidOperationException(); }
+
+    private static async ValueTask FailValueTask(int x) { await Task.Yield(); throw new InvalidOperationException(); }
+
+    private static Task<Result<int>> FindTask(int x) => Task.FromResult<Result<int>>(Problem.New("NotFound"));
+
+    private static ValueTask<Result<int>> FindValueTask(int x) => ValueTask.FromResult<Result<int>>(Problem.New("NotFound"));
+
+    [Test]
+    public async Task From_and_ToResult_flatten_a_result()
+    {
+        Result<int> notFound = Problem.New("NotFound");
+
+        Result<int>[] results =
+        [
+            Result.From(() => notFound),
+            Result.From(notFound, static state => state),
+            await Result.From(() => FindTask(1)),
+            await Result.From(1, FindTask),
+            await FindTask(1).ToResult(),
+            await Result.From(async () => { await Task.Yield(); return notFound; }),
+            await Result.From(() => FindValueTask(1)),
+            await Result.From(1, FindValueTask),
+            await FindValueTask(1).ToResult(),
+        ];
+        Result<int>[] thrown =
+        [
+            Result.From(Result<int> () => throw new InvalidOperationException()),
+            await Task.FromException<Result<int>>(new InvalidOperationException()).ToResult(),
+            await ValueTask.FromException<Result<int>>(new InvalidOperationException()).ToResult(),
+        ];
+
+        foreach (var result in results)
+            await Assert.That(result).IsEqualTo(notFound);
+        foreach (var result in thrown)
+            await Assert.That(result.IsEr(out var problem) && problem.Is<InvalidOperationException>()).IsTrue();
+    }
+
+    [Test]
+    public async Task A_null_delegate_throws_before_a_task_is_returned()
     {
         Result<int> result = 3;
-        using var cts = new CancellationTokenSource();
+        var task = Task.FromResult(result);
+        var valueTask = ValueTask.FromResult(result);
 
-        var awaited = await result.Then((x, ct) => Task.FromResult(ct == cts.Token ? x * 2 : 0), cts.Token);
-        var valueAwaited = await result.Then((x, ct) => ValueTask.FromResult(ct == cts.Token ? x * 2 : 0), cts.Token);
-        var withState = await result.Then(10, static (state, x, _) => Task.FromResult(state + x));
-
-        await Assert.That(awaited).IsEqualTo(6);
-        await Assert.That(valueAwaited).IsEqualTo(6);
-        await Assert.That(withState).IsEqualTo(13);
+        await Assert.That(() => { _ = Result.From(0, (Func<int, Task<int>>)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = Result.From(0, (Func<int, ValueTask>)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = result.Then(0, (Func<int, int, Task<int>>)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = task.Then(0, (Func<int, int, int>)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = task.Then((Func<int, ValueTask>)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = valueTask.Then(0, (Func<int, int, Result<int>>)null!); }).Throws<ArgumentNullException>();
+        await Assert.That(() => { _ = ((Task<Result<int>>)null!).Then(x => x); }).Throws<ArgumentNullException>();
     }
 
     [Test]

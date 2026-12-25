@@ -134,7 +134,7 @@ using (activitySource.StartActivity("place-order"))
 
 using (activitySource.StartActivity("price-order"))
 {
-    if ((await Result.From(() => orders.PriceAsync(new("C-3", "Gadget", 1), default))).IsEr(out var problem))
+    if ((await Result.From(() => orders.PriceAsync(new("C-3", "Gadget", 1)))).IsEr(out var problem))
     {
         problem.AddToSpan(setError: true);
     }

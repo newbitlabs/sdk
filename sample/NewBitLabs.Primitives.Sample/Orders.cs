@@ -45,7 +45,7 @@ public sealed class Orders
     /// <summary>
     /// The order's price; throws for an unknown product.
     /// </summary>
-    public Task<decimal> PriceAsync(Order order, CancellationToken ct) => order.Product switch
+    public Task<decimal> PriceAsync(Order order) => order.Product switch
     {
         "Widget" => Task.FromResult(order.Quantity * 2.5m),
         _ => throw new KeyNotFoundException($"No price for '{order.Product}'."),
@@ -54,7 +54,7 @@ public sealed class Orders
     /// <summary>
     /// Reserves the order's units: the units left in stock, or <c>Problem.Conflict</c> when too few are left.
     /// </summary>
-    public async Task<Result<int>> ReserveAsync(Order order, CancellationToken ct)
+    public async Task<Result<int>> ReserveAsync(Order order)
     {
         await Task.Yield();
 

@@ -131,7 +131,6 @@ public sealed class ProblemTests
 
         await Assert.That(Problem.New(exception)).IsSameReferenceAs(problem);
         await Assert.That(converted).IsSameReferenceAs(problem);
-        await Assert.That(Result.Er(exception)).IsSameReferenceAs(problem);
     }
 
     [Test]
