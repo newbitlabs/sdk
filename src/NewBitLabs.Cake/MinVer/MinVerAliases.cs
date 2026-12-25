@@ -16,18 +16,26 @@ public static class MinVerAliases
 {
     /// <summary>
     /// Current version: runs <c>minver-cli</c> via <c>dotnet tool exec</c> (<c>dnx</c>), e.g. <c>1.2.4-dev.3</c>.
-    /// <paramref name="autoIncrement"/>: <c>major</c>, <c>minor</c> or <c>patch</c>, applied when HEAD is past the latest tag.
+    /// <paramref name="autoIncrement"/>: <c>major</c> or <c>break</c>, <c>minor</c> or <c>feat</c>, <c>patch</c> or <c>fix</c>, case ignored; applied when HEAD is past the latest tag.
     /// <paramref name="defaultPreReleaseIdentifiers"/>: <c>dev</c>, as NewBitLabs.Sdk builds.
     /// Throws on non-zero exit code or no output.
     /// </summary>
     [CakeMethodAlias]
     public static string MinVer(this ICakeContext context, string tagPrefix = "v", string autoIncrement = "patch", string defaultPreReleaseIdentifiers = "dev")
     {
+        var increment = autoIncrement.ToLowerInvariant() switch
+        {
+            "break" => "major",
+            "feat" => "minor",
+            "fix" => "patch",
+            _ => autoIncrement,
+        };
+
         var args = new ProcessArgumentBuilder()
             .Append("--tag-prefix")
             .Append(tagPrefix)
             .Append("--auto-increment")
-            .Append(autoIncrement)
+            .Append(increment)
             .Append("--default-pre-release-identifiers")
             .Append(defaultPreReleaseIdentifiers)
             .Append("--verbosity")

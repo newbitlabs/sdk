@@ -22,7 +22,7 @@ With central package management (on by default with NewBitLabs.Sdk), a version o
 
 ## Aliases
 
-Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix `v`, auto-increment `patch`, pre-release identifiers `dev`.
+Compiled; Cake.Sdk generates the `Program` proxies. MinVer defaults: tag prefix `v`, auto-increment `patch`, pre-release identifiers `dev`. `autoIncrement` is `patch` or `fix`, `minor` or `feat`, `major` or `break`, case ignored.
 
 | Alias | Runs |
 |---|---|
@@ -44,7 +44,7 @@ Source files compiled into the script's `Program`, only in a Cake.Sdk app (a pro
 
 | Helper | Task | Arguments |
 |---|---|---|
-| `AddMinVerTask(name, tagPrefix)` | Logs the `MinVer` version | `--increment=patch\|minor\|major` |
+| `AddMinVerTask(name, tagPrefix)` | Logs the `MinVer` version | `--increment=patch\|minor\|major` or `fix\|feat\|break` |
 | `AddCheckVersionTask(name, packages, tagPrefix)` | Fails unless every package has the tag's version without `tagPrefix` (a tag build, from `GetBuildRepository`) or a pre-release version (any other build). For repos tagging several packages with their own prefixes | The build server's variables |
 | `AddNugetPushTask(name, packages)` | `dotnet nuget push`; on GitHub Actions, a step summary of each package and version, linked to its page when the feed's service index has a `PackageDetailsUriTemplate` (nuget.org does), the ref and the commit | `--nuget-source` or `NUGET_SOURCE`; `NUGET_API_KEY` |
 | `AddRenovateTask(name)` | Renovate | `--repository`, `--platform` or `RENOVATE_PLATFORM`, `--dry-run`; `RENOVATE_TOKEN` |

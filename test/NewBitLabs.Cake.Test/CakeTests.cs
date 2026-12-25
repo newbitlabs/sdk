@@ -25,11 +25,17 @@ public sealed partial class CakeTests
         var patch = Cake(repo, "--target=minver");
         var minor = Cake(repo, "--target=minver", "--increment=minor");
         var major = Cake(repo, "--target=minver", "--increment=major");
+        var fix = Cake(repo, "--target=minver", "--increment=fix");
+        var feat = Cake(repo, "--target=minver", "--increment=Feat");
+        var breaking = Cake(repo, "--target=minver", "--increment=BREAK");
 
         await Assert.That(onTag).Contains("Version: 1.2.3");
         await Assert.That(patch).Contains("Version: 1.2.4-dev.1");
         await Assert.That(minor).Contains("Version: 1.3.0-dev.1");
         await Assert.That(major).Contains("Version: 2.0.0-dev.1");
+        await Assert.That(fix).Contains("Version: 1.2.4-dev.1");
+        await Assert.That(feat).Contains("Version: 1.3.0-dev.1");
+        await Assert.That(breaking).Contains("Version: 2.0.0-dev.1");
     }
 
     /// <summary>
